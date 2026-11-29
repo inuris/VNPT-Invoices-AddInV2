@@ -99,8 +99,9 @@
   .fx-tip .sig b{text-decoration:underline}
   .fx-tip .mut{color:var(--muted)}
   .fx-tip .tip-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-  .fx-tip .tip-list li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
-  .fx-tip .tip-list li::before{content:"-";color:var(--muted)}
+  .fx-tip .tip-list li{position:relative;padding-left:12px}
+  .fx-tip .tip-list li > code + .mut{margin-left:4px}
+  .fx-tip .tip-list li::before{content:"-";color:var(--muted);position:absolute;left:0;top:0}
   .fx-tip .err{color:var(--danger-text)}
   input.is-fx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   input.is-fx.bad{border-color:var(--danger-text) !important;box-shadow:0 0 0 2px rgba(220,38,38,.12)}
