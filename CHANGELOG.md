@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.17] - 2026-11-29
+
+### Added
+- Bổ sung Báo cáo tổng hợp chứng từ đã phát hành
+- Bổ sung Cấu hình báo cáo: dòng bắt đầu, dòng tiêu đề, mẫu báo cáo, ghi vào sheet đang mở
+
 ## [2.16] - 2026-11-26
 
 ### Changed

@@ -1,6 +1,6 @@
 {
-  "latestVersion": "2.16",
+  "latestVersion": "2.17",
   "downloadUrl": "https://inuris.github.io/VNPT-Invoices-AddInV2/",
-  "notes": "Thông tin người mua hóa đơn (TenDonVi, HoTenNguoiMuaHang, MaSoThue) bỏ bắt buộc.",
+  "notes": "Bổ sung Báo cáo tổng hợp chứng từ đã phát hành. Bổ sung Cấu hình báo cáo: dòng bắt đầu, dòng tiêu đề, mẫu báo cáo, ghi vào sheet đang mở.",
   "mandatory": false
 }
