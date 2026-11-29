@@ -436,9 +436,9 @@ const DTYPES = ["string","numeric","datetime"];
 const VNPT_CHECKBOXES = [
   {id:'leasing', keys:['VATRate_Leasing'], label:'Hóa đơn cho thuê tài chính'},
   {id:'discount', keys:['SBKe','NBKe'], label:'Hóa đơn chiết khấu thương mại'},
-  {id:'fkey-gtgt', type:'GTGT', keys:['Fkey'], headers:['Fkey'], label:'GTGT: khóa hóa đơn lấy từ cột Fkey (VNPT chặn gửi trùng)'},
+  {id:'fkey-gtgt', type:'GTGT', keys:['Fkey'], headers:['Fkey'], ext:true, label:'Hóa đơn: thêm cột Fkey làm khóa (VNPT chặn gửi trùng)'},
   {id:'pxk-currency', type:'PXK', keys:['LoaiTienTe','TyGia','HinhThucThanhToan'], headers:['LoaiTienTe','TyGia','HinhThucThanhToan'], label:'PXK bằng ngoại tệ: thêm cột LoaiTienTe, TyGia, HinhThucThanhToan'},
-  {id:'fkey-pxk', type:'PXK', keys:['Fkey'], headers:['Fkey'], label:'PXK: khóa phiếu lấy từ cột Fkey (VNPT chặn gửi trùng)'}
+  {id:'fkey-pxk', type:'PXK', keys:['Fkey'], headers:['Fkey'], ext:true, label:'Phiếu xuất kho: thêm cột Fkey làm khóa (VNPT chặn gửi trùng)'}
 ];
 const cbType = f => f.type || 'GTGT';
 
@@ -457,7 +457,7 @@ const KNOWN_FIELD_KEYS = new Set([
 function fieldChecked(data, key, type){ return !!(data.customColumns||[]).some(c=>c && c.field===key && (!type || (c.type||'GTGT')===type)); }
 function anyFieldChecked(data, keys, type){ return keys.some(k=>fieldChecked(data,k,type)); }
 function selectedGoodsType(data){ return SPECIAL_GOODS_TYPES.find(t=>fieldChecked(data,t.hddthuKey)); }
-function specialSectionOpen(data){ return VNPT_CHECKBOXES.some(f=>anyFieldChecked(data,f.keys,cbType(f))) || !!selectedGoodsType(data); }
+function specialSectionOpen(data){ return VNPT_CHECKBOXES.filter(f=>!f.ext).some(f=>anyFieldChecked(data,f.keys,cbType(f))) || !!selectedGoodsType(data); }
 // Cột chuẩn do checkbox đang bật thêm vào mẫu của loại t (VD PXK ngoại tệ -> LoaiTienTe, TyGia, HinhThucThanhToan).
 function checkboxHeaders(id, t){
   const conn=document.getElementById(id); if(!conn) return [];
@@ -848,12 +848,17 @@ function addConn(data){
       <div class="st"><h4>Cột mở rộng (tùy chọn)</h4><span class="spacer" style="flex:1"></span>
         <button class="mini" onclick="addExt('${id}');refreshOrderList('${id}')"><svg data-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Thêm cột</button></div>
       <div class="exts"></div>
+      ${VNPT_CHECKBOXES.filter(f=>f.ext).map(f=>`
+      <div class="checkbox-row">
+        <input type="checkbox" class="vf-multi" data-id="${f.id}" id="${id}-${f.id}" onchange="${f.headers?`refreshOrderList('${id}')`:'formToJson()'}" ${anyFieldChecked(data,f.keys,cbType(f))?'checked':''}>
+        <label for="${id}-${f.id}">${f.label}</label>
+      </div>`).join('')}
       <div class="field-note">Có thể thêm, đổi tên, sắp xếp trong Bảng cột.</div>
     </div>
 
     <details class="sec" ${specialSectionOpen(data)?'open':''}>
       <summary class="st" style="cursor:pointer"><h4>Cột hóa đơn đặc thù</h4><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
-      ${VNPT_CHECKBOXES.map(f=>`
+      ${VNPT_CHECKBOXES.filter(f=>!f.ext).map(f=>`
       <div class="checkbox-row">
         <input type="checkbox" class="vf-multi" data-id="${f.id}" id="${id}-${f.id}" onchange="${f.headers?`refreshOrderList('${id}')`:'formToJson()'}" ${anyFieldChecked(data,f.keys,cbType(f))?'checked':''}>
         <label for="${id}-${f.id}">${f.label}</label>
