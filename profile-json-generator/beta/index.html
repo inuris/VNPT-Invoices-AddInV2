@@ -256,7 +256,9 @@
   .in-badge.req{background:#fdeceb;color:var(--req)}
   .in-badge.ex{background:#ece3fa;color:#6d28d9}
   .in-note{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.55}
-  .in-sec input,.in-sec select{padding:8px 10px;min-height:0}
+  .in-sec input,.in-sec select,.in-sec textarea{padding:8px 10px;min-height:0}
+  .in-sec textarea.in-dv{display:block;width:100%;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font:inherit;font-size:13px}
+  .in-sec textarea.in-dv.is-fx{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
   .in-sec .mini{margin-top:6px}
   .in-pos{display:flex;gap:6px}
   .in-pos button{flex:1;min-height:0;padding:7px 0;display:flex;align-items:center;justify-content:center}
@@ -1574,7 +1576,7 @@ function shEnsureOverlay(){
         <div class="in-body" hidden>
           <div class="in-sec" data-sec="orig"><div class="in-def-name"></div><div class="in-badges"></div><div class="in-note"></div></div>
           <div class="in-sec" data-sec="alt"><label for="in-alt">Tên thay thế</label><input id="in-alt" class="in-alt" data-kind="alt" spellcheck="false" placeholder="Trống = tên mặc định" title="Điền tên cột thay thế. Để trống = dùng tên mặc định."><div class="in-hint in-alt-hint" hidden>Để trống nếu file không có cột này. Công thức dùng được chính tên cột để biến đổi giá trị.</div><button class="mini in-alt-reset" type="button">Về mặc định</button></div>
-          <div class="in-sec" data-sec="dv"><label for="in-dv">Giá trị</label><input id="in-dv" class="in-dv alt-in" data-kind="dv" spellcheck="false" placeholder="VD: VND hoặc =&quot;KH-&quot;&amp;MaKhachHang" title="Chữ: điền khi ô trống. Bắt đầu bằng =: công thức, ghi đè mọi dòng."><div class="in-hint">Chữ: điền khi ô trống. Bắt đầu bằng =: công thức, ghi đè mọi dòng.</div><div class="in-extra" hidden></div></div>
+          <div class="in-sec" data-sec="dv"><label for="in-dv">Giá trị</label><textarea id="in-dv" rows="1" class="in-dv alt-in" data-kind="dv" spellcheck="false" placeholder="VD: VND hoặc =&quot;KH-&quot;&amp;MaKhachHang" title="Chữ: điền khi ô trống. Bắt đầu bằng =: công thức, ghi đè mọi dòng."></textarea><div class="in-hint">Chữ: điền khi ô trống. Bắt đầu bằng =: công thức, ghi đè mọi dòng.</div><div class="in-extra" hidden></div></div>
           <div class="in-sec"><label>Vị trí</label>
             <div class="in-pos">
               <button class="mini" type="button" data-act="first" title="Về đầu" aria-label="Về đầu">${SV('<polyline points="14 6 8 12 14 18"/><line x1="5" y1="5" x2="5" y2="19"/>')}</button>
@@ -1746,7 +1748,7 @@ function shUpdateInsp(id,force){
   alt.placeholder=(c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Trống = tên mặc định';
   ins.querySelector('.in-alt-hint').hidden=!c.fx;
   ins.querySelector('.in-alt-reset').hidden=!c.alt;
-  const dv=ins.querySelector('.in-dv'); setf(dv,c.fx?c.fxText:c.defVal);
+  const dv=ins.querySelector('.in-dv'); setf(dv,c.fx?c.fxText:c.defVal); dv.classList.toggle('is-fx',isFormula(dv.value)); shGrow(dv);
   dv.classList.toggle('is-fx',isFormula(dv.value)); dv.classList.toggle('bad',isFormula(dv.value)&&!!formulaError(dv.value));
   const ex2=ins.querySelector('.in-extra'); ex2.hidden=!(c.fx&&c.defVal);
   if(c.fx&&c.defVal){ ex2.innerHTML='Có thêm giá trị khi trống: <b></b><button class="mini in-def-drop" type="button">Bỏ</button>'; ex2.querySelector('b').textContent=c.defVal; }
@@ -1912,6 +1914,8 @@ function shResetNames(id){
 
 // ---- sửa tại ô. kind: 'name' = ô Đổi tên, 'orig' = ô Cột gốc của cột mở rộng (tên cột), 'def' = ô Giá trị ----
 const SH_KIND_CELL={name:'.sh-alt', orig:'.sh-orig', def:'.sh-val'};
+// Ô Giá trị ở khung chi tiết: tự cao theo nội dung để thấy hết công thức dài.
+function shGrow(el){ if(!el) return; el.style.height='auto'; el.style.height=el.scrollHeight+'px'; }
 function shStartEdit(id,h,init,kind){
   kind=kind||'name';
   shFlush(id);
@@ -2275,7 +2279,7 @@ function shWireOverlay(root){
   });
   sh.addEventListener('input',e=>{
     const ed=e.target.closest('.sh-editor'); if(ed){ shEditorState(ov.id,ed); return; }
-    const a=e.target.closest('.in-dv'); if(a){ const v=a.value.trim(), fx=isFormula(v); a.classList.toggle('is-fx',fx); a.classList.toggle('bad',fx&&!!formulaError(v)); }
+    const a=e.target.closest('.in-dv'); if(a){ if(/[\r\n]/.test(a.value)) a.value=a.value.replace(/[\r\n]+/g,' '); shGrow(a); const v=a.value.trim(), fx=isFormula(v); a.classList.toggle('is-fx',fx); a.classList.toggle('bad',fx&&!!formulaError(v)); }
   });
   sh.addEventListener('focusout',e=>{
     const ed=e.target.closest('.sh-editor'); if(!ed||ov.rendering) return;
