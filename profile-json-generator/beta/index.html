@@ -201,7 +201,8 @@
   .sh-table td.colsel,.sh-table th.colsel{background-image:linear-gradient(rgba(79,110,247,.11),rgba(79,110,247,.11))}
   .sh-table th.sh-letter.colsel{background:#d3dcfb;color:var(--accent-ink)}
   .sh-table .sh-alt.colsel,.sh-table .sh-val.colsel{background-color:#f4f6ff}
-  .sh-orig.editing,.sh-alt.editing,.sh-val.editing{outline:2px solid var(--accent);outline-offset:-2px;background:#fff !important;position:relative;z-index:1}
+  .sh-orig.editing,.sh-alt.editing,.sh-val.editing{background:#fff !important;position:relative;z-index:1}
+  .sh-orig.editing::after,.sh-alt.editing::after,.sh-val.editing::after{content:"";position:absolute;inset:0;border:2px solid var(--accent);pointer-events:none;z-index:2}
   .sh-orig.editing .sh-cell,.sh-alt.editing .sh-cell,.sh-val.editing .sh-cell{padding:0;overflow:visible;max-width:none;display:block}
   .sh-letter.dragsrc,.sh-th.dragsrc,.sh-orig.dragsrc{opacity:.45}
   .sh-exit{min-height:0}
