@@ -223,7 +223,7 @@
   .sh-fxtxt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;font-weight:500}
   .sh-req{color:var(--req);font-weight:800;margin-left:2px}
   .sh-ext{margin-left:5px;padding:0 6px;border-radius:999px;background:rgba(124,58,237,.14);color:#6d28d9;font-size:10px;font-weight:600;vertical-align:1px}
-  .sh-editor{width:100%;min-width:140px;height:24px;min-height:0;padding:2px 8px;border:0;border-radius:0;background:#fff;box-shadow:none;font-size:12.5px}
+  .sh-editor{width:100%;min-width:0;height:24px;min-height:0;padding:2px 8px;border:0;border-radius:0;background:#fff;box-shadow:none;font-size:12.5px}
   .sh-editor:focus{box-shadow:none}
   .sh-editor.is-fx{font-family:ui-monospace,Menlo,Consolas,monospace}
   .sh-editor.bad{background:#fdeceb}
@@ -1928,8 +1928,10 @@ function shStartEdit(id,h,init,kind){
   const box=cell.querySelector('.sh-cell');
   const orig=kind==='def'?(c.fx?c.fxText:c.defVal):c.alt;
   st.edit={h, orig, t:m.type, kind};
+  // giữ nguyên độ rộng ô khi đang sửa (ô input không được làm cột rộng ra)
+  const bw=box.getBoundingClientRect().width; box.style.width=box.style.minWidth=box.style.maxWidth=bw+'px';
   cell.classList.add('editing');
-  box.innerHTML='<input class="sh-editor'+(kind==='def'?' alt-in':'')+'" spellcheck="false" aria-label="'+(kind==='def'?'Giá trị của cột ':'Sửa tên cột ')+esc(c.def)+'">';
+  box.innerHTML='<input size="1" class="sh-editor'+(kind==='def'?' alt-in':'')+'" spellcheck="false" aria-label="'+(kind==='def'?'Giá trị của cột ':'Sửa tên cột ')+esc(c.def)+'">';
   const inp=box.firstChild;
   inp.placeholder=kind==='def'?'VD: VND hoặc =Cột1&Cột2':(kind==='orig'?'Tên cột: '+c.slot:((c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Tên mặc định: '+c.def));
   inp.value=init===undefined?orig:init;
