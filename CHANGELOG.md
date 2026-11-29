@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [2.19] - 2026-11-30
+
+### Changed
+- Khóa Báo cáo tổng hợp khi hết hạn dùng thử
+
+## [2.18] - 2026-11-30
+
+### Changed
+- Báo cáo tổng hợp hóa đơn: đổi tên cột Tên đơn vị, bổ sung cột Họ tên người mua hàng
+
+### Fixed
+- Lỗi Tạo mẫu với cột vừa đổi tên vừa có công thức
+
 ## [2.17] - 2026-11-29
 
 ### Added
