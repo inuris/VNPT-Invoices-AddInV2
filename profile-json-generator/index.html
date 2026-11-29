@@ -429,9 +429,7 @@ const DTYPES = ["string","numeric","datetime"];
 const VNPT_CHECKBOXES = [
   {id:'leasing', keys:['VATRate_Leasing'], label:'Hóa đơn cho thuê tài chính'},
   {id:'discount', keys:['SBKe','NBKe'], label:'Hóa đơn chiết khấu thương mại'},
-  {id:'fkey-gtgt', type:'GTGT', keys:['Fkey'], headers:['Fkey'], ext:true, label:'Hóa đơn: thêm cột Fkey làm khóa (VNPT chặn gửi trùng)'},
-  {id:'pxk-currency', type:'PXK', keys:['LoaiTienTe','TyGia','HinhThucThanhToan'], headers:['LoaiTienTe','TyGia','HinhThucThanhToan'], label:'PXK bằng ngoại tệ: thêm cột LoaiTienTe, TyGia, HinhThucThanhToan'},
-  {id:'fkey-pxk', type:'PXK', keys:['Fkey'], headers:['Fkey'], ext:true, label:'Phiếu xuất kho: thêm cột Fkey làm khóa (VNPT chặn gửi trùng)'}
+  {id:'pxk-currency', type:'PXK', keys:['LoaiTienTe','TyGia','HinhThucThanhToan'], headers:['LoaiTienTe','TyGia','HinhThucThanhToan'], label:'PXK bằng ngoại tệ: thêm cột LoaiTienTe, TyGia, HinhThucThanhToan'}
 ];
 const cbType = f => f.type || 'GTGT';
 
@@ -443,19 +441,30 @@ const SPECIAL_GOODS_TYPES = [
   {id:'ecommerce', hddthuKey:'HDDThu_Ecommerce', label:'Dịch vụ vận chuyển trên nền tảng số, TMĐT', extraKeys:['TNGHang','DCNGHang','MSTNGHang','MDDNGHang']}
 ];
 
+// Cột mở rộng chọn "Fkey": cột chuẩn VNPT (khóa chống gửi trùng), xuất {type, field:'Fkey'}, không ghi thẻ Extra.
+const FKEY_SLOT='Fkey', FKEY_TYPES=['GTGT','PXK'];
 const KNOWN_FIELD_KEYS = new Set([
+  FKEY_SLOT,
   ...VNPT_CHECKBOXES.reduce((a,f)=>a.concat(f.keys),[]),
   ...SPECIAL_GOODS_TYPES.reduce((a,t)=>a.concat([t.hddthuKey], t.extraKeys),[])
 ]);
 function fieldChecked(data, key, type){ return !!(data.customColumns||[]).some(c=>c && c.field===key && (!type || (c.type||'GTGT')===type)); }
 function anyFieldChecked(data, keys, type){ return keys.some(k=>fieldChecked(data,k,type)); }
 function selectedGoodsType(data){ return SPECIAL_GOODS_TYPES.find(t=>fieldChecked(data,t.hddthuKey)); }
-function specialSectionOpen(data){ return VNPT_CHECKBOXES.filter(f=>!f.ext).some(f=>anyFieldChecked(data,f.keys,cbType(f))) || !!selectedGoodsType(data); }
+function specialSectionOpen(data){ return VNPT_CHECKBOXES.some(f=>anyFieldChecked(data,f.keys,cbType(f))) || !!selectedGoodsType(data); }
 // Cột chuẩn do checkbox đang bật thêm vào mẫu của loại t (VD PXK ngoại tệ -> LoaiTienTe, TyGia, HinhThucThanhToan).
 function checkboxHeaders(id, t){
   const conn=document.getElementById(id); if(!conn) return [];
   return VNPT_CHECKBOXES.filter(f=>cbType(f)===t && f.headers).filter(f=>{ const cb=conn.querySelector('.vf-multi[data-id="'+f.id+'"]'); return cb && cb.checked; })
-    .reduce((a,f)=>a.concat(f.headers),[]);
+    .reduce((a,f)=>a.concat(f.headers),[])
+    .concat(fkeyRows(id).some(r=>(val(r,'.e-type')||'GTGT')===t)?[FKEY_SLOT]:[]);
+}
+function fkeyRows(id){ return [...document.getElementById(id).querySelectorAll('.exts .row.ext')].filter(r=>val(r,'.e-slot')===FKEY_SLOT); }
+// Dòng chọn Fkey: không có Kiểu/Ghi chú (add-in tự lấy theo cột chuẩn).
+function syncFkeyRow(row){
+  const fk=val(row,'.e-slot')===FKEY_SLOT;
+  row.querySelectorAll('.e-dtype,.e-note').forEach(x=>{ x.disabled=fk; });
+  if(fk) row.querySelector('.e-header').value='';
 }
 
 // Thứ tự cột MẶC ĐỊNH khi "Tạo mẫu" (khớp vnpt-config.json -> documentTypes[].excel[].header,
@@ -576,6 +585,7 @@ function extInfo(id, t){
   document.getElementById(id).querySelectorAll('.exts .row.ext').forEach(r=>{
     if((val(r,'.e-type')||'GTGT')!==t) return;
     const slot=val(r,'.e-slot'), rename=val(r,'.e-header'), header=rename||slot;
+    if(slot===FKEY_SLOT) return;
     if(!header || seen.has(header.toLowerCase())) return;
     seen.add(header.toLowerCase()); out.push({k:r.dataset.k, slot, rename, header});
   });
@@ -841,17 +851,12 @@ function addConn(data){
       <div class="st"><h4>Cột mở rộng (tùy chọn)</h4><span class="spacer" style="flex:1"></span>
         <button class="mini" onclick="addExt('${id}');refreshOrderList('${id}')"><svg data-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Thêm cột</button></div>
       <div class="exts"></div>
-      ${VNPT_CHECKBOXES.filter(f=>f.ext).map(f=>`
-      <div class="checkbox-row">
-        <input type="checkbox" class="vf-multi" data-id="${f.id}" id="${id}-${f.id}" onchange="${f.headers?`refreshOrderList('${id}')`:'formToJson()'}" ${anyFieldChecked(data,f.keys,cbType(f))?'checked':''}>
-        <label for="${id}-${f.id}">${f.label}</label>
-      </div>`).join('')}
       <div class="field-note">Có thể thêm, đổi tên, sắp xếp trong Bảng cột.</div>
     </div>
 
     <details class="sec" ${specialSectionOpen(data)?'open':''}>
       <summary class="st" style="cursor:pointer"><h4>Cột hóa đơn đặc thù</h4><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
-      ${VNPT_CHECKBOXES.filter(f=>!f.ext).map(f=>`
+      ${VNPT_CHECKBOXES.map(f=>`
       <div class="checkbox-row">
         <input type="checkbox" class="vf-multi" data-id="${f.id}" id="${id}-${f.id}" onchange="${f.headers?`refreshOrderList('${id}')`:'formToJson()'}" ${anyFieldChecked(data,f.keys,cbType(f))?'checked':''}>
         <label for="${id}-${f.id}">${f.label}</label>
@@ -910,6 +915,7 @@ function addConn(data){
   (data.customColumns||[])
     .filter(c=>!(c && c.field && KNOWN_FIELD_KEYS.has(c.field))) // các field chuẩn VNPT hiện qua checkbox, không lặp lại ở đây
     .forEach(c=>addExt(id,c));
+  for(const ty of FKEY_TYPES) if(fieldChecked(data,FKEY_SLOT,ty)) addExt(id,{type:ty, extraSlot:FKEY_SLOT});
   // Hồ sơ cũ map thẳng cột file -> thẻ Extra/ExtraN/SP_ExtraN (VD GoodsTitle -> Extra) => hiện thành cột mở rộng tương đương.
   for(const m of (data.columnMapping||[])){
     const t = (m && m.type) || 'GTGT';
@@ -1193,12 +1199,13 @@ function addExt(id, c){
   const row = el(`
     <div class="row ext" data-k="${++extSeq}">
       <div><label>Loại CT</label><select class="e-type">${opts(DOC_TYPES, c.type||'GTGT')}</select></div>
-      <div><label>Thẻ Extra</label><select class="e-slot" data-prev="${esc(slot)}">${opts(SLOTS, slot)}</select><input type="hidden" class="e-header" value="${esc(rename)}"></div>
+      <div><label>Thẻ Extra</label><select class="e-slot" data-prev="${esc(slot)}">${opts(SLOTS, slot)}<option value="${FKEY_SLOT}" ${slot===FKEY_SLOT?'selected':''} title="Khóa chống gửi trùng (VNPT)">Fkey</option></select><input type="hidden" class="e-header" value="${esc(rename)}"></div>
       <div><label>Kiểu</label><select class="e-dtype">${opts(DTYPES, c.dataType||'string')}</select></div>
       <div><label>Ghi chú</label><input class="e-note" placeholder="VD: Nhập số hợp đồng 0-9" value="${esc(c.note)}"></div>
       <div class="del"><button class="mini danger icon" title="Xóa cột" aria-label="Xóa cột" onclick="const c=this.closest('.conn').id;this.closest('.row').remove();refreshOrderList(c)"><svg data-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     </div>`);
   box.appendChild(row);
+  syncFkeyRow(row);
 }
 
 function toggleSpecialGoods(id){
@@ -1244,6 +1251,11 @@ function collect(){
     for(const r of c.querySelectorAll('.row.ext')){
       const h=val(r,'.e-header')||val(r,'.e-slot');
       if(!h) continue;
+      if(val(r,'.e-slot')===FKEY_SLOT){
+        const ty=val(r,'.e-type')||'GTGT';
+        if(FKEY_TYPES.includes(ty) && !conn.customColumns.some(x=>x.field===FKEY_SLOT && x.type===ty)) conn.customColumns.push({type:ty, field:FKEY_SLOT});
+        continue;
+      }
       conn.customColumns.push({
         type: val(r,'.e-type')||'GTGT',
         header: h,
@@ -1376,6 +1388,7 @@ document.addEventListener('input', e=>{
         if(!val(row,'.e-header') && prev && prev!==cur)
           for(const t of Object.keys(columnOrderState[conn.id]||{})){ const arr=columnOrderState[conn.id][t]; const i=arr.indexOf(prev); if(i>=0) arr[i]=cur; }
         e.target.dataset.prev=cur;
+        syncFkeyRow(row);
       }
       refreshOrderList(conn.id);
     }
