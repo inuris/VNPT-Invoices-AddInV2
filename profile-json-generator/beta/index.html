@@ -133,7 +133,6 @@
   button.tpl-btn.changed{background:#e0ecfd;border-color:#9dbcf2;color:#1d4ed8}
   button.tpl-btn svg{width:13px;height:13px;flex:none}
   .tpl-n{font-weight:700}
-  .tpl-hint{font-size:12px;color:var(--muted);margin:8px 0 0}
   .rp-name-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
   .rp-name-row label{margin:0;font-size:13px}
   .rp-name-row input{max-width:260px}
@@ -146,12 +145,15 @@
   .rp-split input{width:auto;margin:0}
   .rp-pop{position:fixed;z-index:60;background:#fff;border:1px solid #d6d9e0;border-radius:12px;box-shadow:0 14px 34px -12px rgba(16,16,24,.35);overflow:auto;padding:10px 14px 14px}
   .rp-pop[hidden]{display:none}
-  .rp-pop-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:13px}
-  .rp-pop-h .mini{min-height:30px;padding:4px 12px}
   .rp-pop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}
   .rp-opt{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500;margin:0;padding:4px 2px;cursor:pointer;color:var(--text)}
   .rp-opt input{width:auto;margin:2px 0 0;flex:none}
-  .rp-defmark{font-style:normal;font-size:11px;color:var(--muted)}
+  .rp-defmark{display:inline-flex;vertical-align:-2px;margin-left:4px;color:#d9a400}
+  .rp-defmark svg{width:13px;height:13px}
+  .rp-ov .sh-table td:not(.editing){user-select:none;-webkit-user-select:none}
+  .sheet.dragging,.sheet.dragging *{user-select:none !important;-webkit-user-select:none !important}
+  .sh-table td.sh-th{font-weight:700}
+  .rp-ov .sh-table td.sh-orig .sh-cell,.rp-ov .sh-table td.sh-orig{font-family:inherit !important;font-size:12px}
   .rp-ov .rp-label{font-weight:700;font-size:14px;font-family:inherit}
   .rp-name-row label{display:inline-flex;align-items:center}
 
@@ -887,9 +889,8 @@ function addConn(data){
 
     <details class="sec rp-sec" ${data.report?'open':''}>
       <summary class="st" style="cursor:pointer"><h4>Mẫu xuất báo cáo</h4><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
-      <div class="rp-name-row"><label for="${id}-rpname">Tên mẫu</label><input id="${id}-rpname" class="rp-name" placeholder="Báo cáo riêng" spellcheck="false" oninput="rpNameInput('${id}',this.value)"></div>
+      <div class="rp-name-row"><label for="${id}-rpname">Tên mẫu báo cáo</label><input id="${id}-rpname" class="rp-name" placeholder="Báo cáo mở rộng" spellcheck="false" oninput="rpNameInput('${id}',this.value)"></div>
       <div class="tpl-btns rp-btns"></div>
-      <p class="tpl-hint">Dùng cho Xuất báo cáo (add-in 2.17 trở lên). Mẫu chưa sửa dùng cột mặc định của add-in.</p>
     </details>
 
     <details class="sec enc-sec" ${data.textEncoding?'open':''}>
@@ -2510,6 +2511,74 @@ const RP_GROUPS={
       [RP_CTT_N+'TTNCNKTru/BHiem','Bảo hiểm','number','0'],[RP_CTT_N+'TTNCNKTru/TThien','Từ thiện','number','0']]}]
 };
 const RP_LINE_PREFIX='products/item/';
+// Dữ liệu mẫu cho xem trước: vài chứng từ khác nhau (nhiều thuế suất, nhiều sản phẩm, không MST...). f: trường chứng từ, p: dòng hàng.
+const RP_P=(Code,ProdName,ProdUnit,ProdQuantity,ProdPrice,VATRate)=>{ const Total=ProdQuantity*ProdPrice, r=parseFloat(VATRate)||0, VATAmount=Math.round(Total*r/100); return {Code,ProdName,ProdUnit,ProdQuantity,ProdPrice,Total,VATRate,VATAmount,Amount:Total+VATAmount}; };
+const RP_SAMPLE={
+  GTGT:[
+    {f:{InvoiceNo:17,ArisingDate:'2026-11-03',Type:'Gốc',CusCode:'KH0001',CusName:'Công ty TNHH Thương mại XYZ',Buyer:'Nguyễn Văn A',CusTaxCode:'0109876543',CusAddress:'45 Lê Lợi, Quận 1, TP.HCM',Fkey:'HD000017',Kind_of_Payment:'CK',VAT_Rate:''},
+     p:[RP_P('SP001','Bút bi Thiên Long','Cây',100,5000,'10%'),RP_P('SP002','Giấy A4 Double A','Ram',20,65000,'8%'),RP_P('SP003','Bìa hồ sơ','Cái',50,3000,'10%')]},
+    {f:{InvoiceNo:18,ArisingDate:'2026-11-12',Type:'Gốc',CusCode:'KL',CusName:'Khách lẻ',Buyer:'Trần Thị B',CusTaxCode:'',CusAddress:'Hà Nội',Fkey:'HD000018',Kind_of_Payment:'TM'},
+     p:[RP_P('SP010','Sổ tay bìa da','Quyển',4,85000,'10%')]},
+    {f:{InvoiceNo:19,ArisingDate:'2026-11-26',Type:'Thay thế',CusCode:'KH0007',CusName:'Công ty CP Dịch vụ DEF',Buyer:'',CusTaxCode:'0301122334',CusAddress:'12 Trần Phú, Đà Nẵng',Fkey:'HD000019',Kind_of_Payment:'CK',
+       PatternAdjust:'1/001',SerialAdjust:'C26TAA',NoAdjust:15,ArisingDateAdjust:'2026-11-20'},
+     p:[RP_P('DV01','Phí dịch vụ bảo trì tháng 11','Tháng',1,2000000,'8%')]}],
+  PXK:[
+    {f:{InvoiceNo:3,ArisingDate:'2026-11-05',Type:'Gốc',CusName:'Chi nhánh Đồng Nai',CusTaxCode:'0312345678-001',LDDNBo:'LDD0011',PTVCHUYEN:'61C-13852',TNVCHUYEN:'Trần Văn V'},
+     p:[RP_P('SP001','Bút bi Thiên Long','Cây',500,5000,''),RP_P('SP002','Giấy A4 Double A','Ram',40,65000,'')]},
+    {f:{InvoiceNo:4,ArisingDate:'2026-11-18',Type:'Gốc',CusName:'Kho Bình Dương',CusTaxCode:'0312345678-002',LDDNBo:'LDD0014',PTVCHUYEN:'51D-22014',TNVCHUYEN:'Lê Văn C'},
+     p:[RP_P('SP010','Sổ tay bìa da','Quyển',30,85000,'')]}],
+  CTT:[
+    {f:{'#pattern':'03/TNCN','CTu/DLCTu/TTChung/SCTu':12,'CTu/DLCTu/TTChung/NLap':'2026-11-10','CTu/DLCTu/NDCTu/NNT/Ten':'Nguyễn Văn B','#ctt-mst':'8123456789',
+       'CTu/DLCTu/NDCTu/NNT/DChi':'12 Trần Phú, Hà Nội','CTu/DLCTu/NDCTu/TTNCNKTru/KTNhap':'Tiền lương','CTu/DLCTu/NDCTu/TTNCNKTru/TTNCThue':120000000,'CTu/DLCTu/NDCTu/TTNCNKTru/TTNTThue':20000000,'CTu/DLCTu/NDCTu/TTNCNKTru/SThue':1000000}},
+    {f:{'#pattern':'03/TNCN','CTu/DLCTu/TTChung/SCTu':13,'CTu/DLCTu/TTChung/NLap':'2026-11-25','CTu/DLCTu/NDCTu/NNT/Ten':'Phạm Thị D','#ctt-mst':'001190012345',
+       'CTu/DLCTu/NDCTu/NNT/DChi':'88 Nguyễn Huệ, TP.HCM','CTu/DLCTu/NDCTu/TTNCNKTru/KTNhap':'Thù lao','CTu/DLCTu/NDCTu/TTNCNKTru/TTNCThue':15000000,'CTu/DLCTu/NDCTu/TTNCNKTru/TTNTThue':15000000,'CTu/DLCTu/NDCTu/TTNCNKTru/SThue':1500000}}]
+};
+(function(){ // tổng tiền chứng từ tính từ dòng hàng
+  for(const t of ['GTGT','PXK']) for(const inv of RP_SAMPLE[t]){
+    const f=inv.f, by={};
+    let tot=0,vat=0; for(const x of inv.p){ tot+=x.Total; vat+=x.VATAmount; if(x.VATRate){ const g=by[x.VATRate]=by[x.VATRate]||[0,0]; g[0]+=x.Total; g[1]+=x.VATAmount; } }
+    f.Total=tot; f.VAT_Amount=vat; f.Amount=tot+vat;
+    const rs=Object.keys(by).sort((a,b)=>parseFloat(a)-parseFloat(b));
+    if(f.VAT_Rate===undefined) f.VAT_Rate=rs.length===1?rs[0]:'';
+    for(const r of ['0','5','8','10']){ const g=by[r+'%']||[0,0]; f['GrossValue'+r]=g[0]; f['VatAmount'+r]=g[1]; }
+    inv.rates=rs.map(r=>({rate:r,gross:by[r][0],vat:by[r][1]}));
+  }
+})();
+function rpFmt(v,dt){
+  if(v===''||v==null) return '';
+  if(dt==='number'||dt==='int'){ const n=Number(v); return isNaN(n)?String(v):n.toLocaleString('vi-VN'); }
+  if(dt==='date'){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v)); return m?m[3]+'/'+m[2]+'/'+m[1]:String(v); }
+  return String(v);
+}
+// Dựng các dòng xem trước giống add-in: tách theo thuế suất (GTGT), theo dòng hàng nếu có cột sản phẩm, còn lại mỗi chứng từ 1 dòng.
+function rpPreviewRows(t,cols,st){
+  const inv=RP_SAMPLE[t]||[], lines=rpHasLines(cols), split=t==='GTGT' && !lines && st.split!==false, rows=[];
+  inv.forEach((d,n)=>{
+    const ls=lines?(d.p||[]):[], rates=split?(d.rates&&d.rates.length?d.rates:[{rate:d.f.VAT_Rate||'',gross:d.f.Total||0,vat:d.f.VAT_Amount||0}]):null;
+    const count=rates?rates.length:(ls.length||1);
+    for(let i=0;i<count;i++){
+      const rowNo=rows.length+1;
+      rows.push(cols.map(c=>{
+        if(c.src==='f') return '(công thức)';
+        if(c.src==='v') return c.key;
+        const inf=rpColInfo(t,c), path=c.src==='h'?inf.path:c.key, lp=path.toLowerCase(), dt=c.dataType||inf.dtype;
+        let v;
+        if(path==='#stt') v=rates?rowNo:n+1;
+        else if(path==='#rate') v=rates?rates[i].rate:'';
+        else if(path==='#rateGross') v=rates?rates[i].gross:'';
+        else if(path==='#rateVat') v=rates?rates[i].vat:'';
+        else if(path==='#rateTotal') v=rates?rates[i].gross+rates[i].vat:'';
+        else if(path==='#line') v=ls.length?i+1:'';
+        else if(lp.startsWith(RP_LINE_PREFIX)){ const k=path.slice(RP_LINE_PREFIX.length), x=ls[i]; v=x?(k in x?x[k]:inf.sample):''; }
+        else if(t==='CTT' && path===RP_DEFAULT.CTT[6][2]) v=d.f['#ctt-mst'];
+        else if(path in d.f) v=d.f[path];
+        else v=inf.sample;
+        return rpFmt(v,dt);
+      }));
+    }
+  });
+  return rows;
+}
 const RP_DTYPE_LABEL={text:'Chữ',int:'Số nguyên',number:'Số',date:'Ngày',type:'Trạng thái HĐ',status:'Trạng thái',vatrate:'Thuế suất'};
 
 // state theo kết nối: name, types[t] = null (dùng mặc định) | [{src:'h'|'p'|'f'|'v', key, title, dataType, raw}], split (GTGT, null = mặc định),
@@ -2585,7 +2654,7 @@ function collectReport(id){
   const g=st.types.GTGT; if(g && rpHasLines(g)) split=false;
   const others=st.keep.others||[];
   if(types.length || split===false){
-    const name=(st.name||'').trim()||'Báo cáo riêng';
+    const name=(st.name||'').trim()||'Báo cáo mở rộng';
     const mine={name}; if(split===false) mine.splitByTaxRate=false; mine.types=types;
     const tpls=others.slice(); tpls.splice(Math.min(st.keep.otherIdx||0,tpls.length),0,mine);
     out.template=name;
@@ -2599,6 +2668,7 @@ function collectReport(id){
 }
 
 // ---- nút Mẫu GTGT / PXK / CTT trong form ----
+const ICON_STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 const ICON_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 function tplBtnsHtml(counts,act){
   return ['GTGT','PXK','CTT'].map(t=>{ const n=counts[t]||0;
@@ -2702,7 +2772,7 @@ function rpRender(){
   const cs=i=>i===sel?' colsel':'';
   let h='<table class="sh-table" role="grid" aria-label="Cột báo cáo"><tbody>';
   h+='<tr class="sh-r-orig"><th class="sh-rn sh-lbl">Cột gốc</th>';
-  cols.forEach((c,i)=>{ const inf=rpColInfo(t,c); h+=`<td class="sh-orig${cs(i)}" data-i="${i}" title="${esc(inf.g+': '+inf.label)}"><div class="sh-cell">${esc(inf.code)}</div></td>`; });
+  cols.forEach((c,i)=>{ const inf=rpColInfo(t,c); h+=`<td class="sh-orig${cs(i)}" data-i="${i}" title="${esc(inf.g)}"><div class="sh-cell">${esc(inf.label)}</div></td>`; });
   h+='</tr><tr class="sh-r-alt"><th class="sh-rn sh-lbl">Đổi tên</th>';
   cols.forEach((c,i)=>{ const inf=rpColInfo(t,c), v=c.title&&c.title!==inf.defTitle?c.title:''; h+=`<td class="sh-alt rp-alt${cs(i)}" data-i="${i}"><div class="sh-cell">${esc(v)}</div></td>`; });
   h+='</tr><tr class="sh-split"><th class="sh-rn sh-corner"></th>';
@@ -2710,18 +2780,18 @@ function rpRender(){
   h+='</tr><tr><th class="sh-rn">1</th>';
   cols.forEach((c,i)=>{ const inf=rpColInfo(t,c), ren=c.title&&c.title!==inf.defTitle; h+=`<td class="sh-th${ren?' renamed':''}${cs(i)}" data-i="${i}"><div class="sh-cell">${esc(c.title||inf.defTitle)}</div></td>`; });
   h+='</tr>';
-  for(let r=0;r<2;r++){
+  const prev=rpPreviewRows(t,cols,st);
+  prev.forEach((row,r)=>{
     h+=`<tr><th class="sh-rn">${r+2}</th>`;
-    cols.forEach((c,i)=>{ const inf=rpColInfo(t,c); let v=inf.sample; if(c.src==='h'&&c.key==='STT'||c.src==='p'&&(c.key==='#stt'||c.key==='#line')) v=String(r+1);
-      h+=`<td class="sh-demo${cs(i)}" data-i="${i}"><div class="sh-cell">${esc(v==null?'':v)}</div></td>`; });
+    row.forEach((v,i)=>{ h+=`<td class="sh-demo${cs(i)}" data-i="${i}"><div class="sh-cell">${esc(v)}</div></td>`; });
     h+='</tr>';
-  }
+  });
   h+='</tbody></table>';
   if(!cols.length) h+='<div class="sh-empty">Chưa có cột nào. Chọn cột ở các nút nhóm phía trên.</div>';
   const wrap=el.querySelector('.sh-tablewrap'), sc=el.querySelector('.sh-scroll');
   wrap.innerHTML=h;
   const table=wrap.querySelector('table'), need=Math.ceil((sc.clientHeight-table.offsetHeight)/24);
-  if(need>0 && cols.length){ let rows=''; for(let k=1;k<=Math.min(need,60);k++){ rows+=`<tr><th class="sh-rn">${3+k}</th>`; cols.forEach((c,i)=>{ rows+=`<td class="sh-blank${cs(i)}" data-i="${i}"><div class="sh-cell"></div></td>`; }); rows+='</tr>'; } table.tBodies[0].insertAdjacentHTML('beforeend',rows); }
+  if(need>0 && cols.length){ let rows=''; for(let k=1;k<=Math.min(need,60);k++){ rows+=`<tr><th class="sh-rn">${1+prev.length+k}</th>`; cols.forEach((c,i)=>{ rows+=`<td class="sh-blank${cs(i)}" data-i="${i}"><div class="sh-cell"></div></td>`; }); rows+='</tr>'; } table.tBodies[0].insertAdjacentHTML('beforeend',rows); }
   const nEd=rpEditCount(id,t);
   el.querySelector('.sh-foot-sum').textContent=cols.length+' cột'+(nEd?', '+nEd+' thay đổi':', mặc định');
   rpInsp();
@@ -2778,9 +2848,9 @@ function rpPopOpen(gi,btn){
   if(!pop.hidden && pop.dataset.g===String(gi)){ rpPopClose(); return; }
   const cols=rpCols(rpv.id,t), defPaths=(RP_DEFAULT[t]||[]).map(d=>d[2].toLowerCase());
   pop.dataset.g=gi;
-  pop.innerHTML=`<div class="rp-pop-h"><b>${esc(g.g)}</b><button type="button" class="mini rp-pop-x">Đóng</button></div><div class="rp-pop-grid">`+g.items.map(it=>{
+  pop.innerHTML=`<div class="rp-pop-grid">`+g.items.map(it=>{
     const on=rpFind(cols,t,it[0])>=0, isDef=defPaths.includes(it[0].toLowerCase());
-    return `<label class="rp-opt"><input type="checkbox" data-p="${esc(it[0])}" ${on?'checked':''}><span>${esc(it[1])}${isDef?' <i class="rp-defmark">mặc định</i>':''}</span></label>`; }).join('')+'</div>';
+    return `<label class="rp-opt"><input type="checkbox" data-p="${esc(it[0])}" ${on?'checked':''}><span>${esc(it[1])}${isDef?'<i class="rp-defmark" title="Cột mặc định" aria-label="Cột mặc định">'+ICON_STAR+'</i>':''}</span></label>`; }).join('')+'</div>';
   pop.hidden=false;
   const r=btn.getBoundingClientRect(), w=Math.min(720,window.innerWidth-16);
   pop.style.width=w+'px'; pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px'; pop.style.top=(r.bottom+6)+'px';
@@ -2813,11 +2883,10 @@ function rpWire(el){
   el.querySelector('.sh-seg').addEventListener('click',e=>{ const b=e.target.closest('button[data-t]'); if(!b) return; rpCommitEdit(true); rpPopClose(); rpv.t=b.dataset.t; rpv.sel=-1; rpRender(); });
   el.querySelector('.sh-typesel').addEventListener('change',e=>{ rpCommitEdit(true); rpPopClose(); rpv.t=e.target.value; rpv.sel=-1; rpRender(); });
   el.querySelector('.rp-reset').addEventListener('click',()=>{ if(!confirm('Đưa '+TYPE_NAMES[rpv.t].toLowerCase()+' về cột mặc định?')) return; reportState[rpv.id].types[rpv.t]=null; if(rpv.t==='GTGT') reportState[rpv.id].split=null; rpv.sel=-1; rpRender(); });
-  el.querySelector('.rp-split-cb').addEventListener('change',e=>{ reportState[rpv.id].split=e.target.checked?null:false; rpRender(); });
+  el.querySelector('.rp-split-cb').addEventListener('change',e=>{ reportState[rpv.id].split=e.target.checked?null:false; rpRender(); if(!e.target.checked) rpNotice('Mỗi hóa đơn 1 dòng, các cột tiền theo thuế suất để trống. Dùng cột tổng tiền trong nhóm Thông tin hóa đơn.'); });
   el.querySelector('.rp-groups').addEventListener('click',e=>{ const b=e.target.closest('.rp-gbtn'); if(b){ rpCommitEdit(true); rpPopOpen(+b.dataset.g,b); } });
   const pop=el.querySelector('.rp-pop');
   pop.addEventListener('change',e=>{ const cb=e.target.closest('input[data-p]'); if(cb){ rpToggle(cb.dataset.p,cb.checked); const g=pop.dataset.g; const b=el.querySelector('.rp-gbtn[data-g="'+g+'"]'); if(b){ pop.hidden=true; rpPopOpen(+g,b); } } });
-  pop.addEventListener('click',e=>{ if(e.target.closest('.rp-pop-x')) rpPopClose(); });
   document.addEventListener('pointerdown',e=>{ if(!rpv.open||pop.hidden) return; if(e.target.closest('.rp-pop,.rp-gbtn')) return; rpPopClose(); },true);
   // chọn, sửa, kéo
   sc.addEventListener('pointerdown',e=>{
@@ -2828,7 +2897,7 @@ function rpWire(el){
     if(cell.classList.contains('rp-alt')){ e.preventDefault(); rpStartEdit(i); return; }
     rpSelect(i); sc.focus({preventScroll:true});
     if(e.button!==0 || !(cell.classList.contains('sh-letter')||cell.classList.contains('sh-th')||cell.classList.contains('sh-orig'))) return;
-    rpv.drag={i,x0:e.clientX,active:false,to:i};
+    e.preventDefault(); rpv.drag={i,x0:e.clientX,active:false,to:i};
   });
   window.addEventListener('pointermove',e=>{
     const d=rpv.drag; if(!d) return;
