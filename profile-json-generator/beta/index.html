@@ -185,7 +185,6 @@
   .sh-orig .ph{color:#9aa0ad;font-family:ui-monospace,Menlo,Consolas,monospace}
   .sh-orig.is-ext .sh-cell{padding-right:24px}
   .sh-alt,.sh-val{cursor:text}
-  .sh-val.hasfx{background:var(--sh-fx)}
   .sh-val.bad{box-shadow:inset 0 0 0 2px var(--danger-text)}
   .in-hint{margin-top:4px;font-size:11.5px;color:var(--muted);line-height:1.5}
   .in-extra{margin-top:6px;font-size:11.5px;color:var(--muted)}
@@ -220,7 +219,6 @@
   .sh-th.renamed.is-ext{background:var(--sh-rename)}
   .sh-th.bad{box-shadow:inset 0 0 0 2px var(--danger-text)}
   .sh-th.dup{box-shadow:inset 0 0 0 2px var(--sh-dup)}
-  .sh-fxi{display:inline-block;margin-right:4px;padding:0 4px;border-radius:4px;background:#16a34a;color:#fff;font-size:10px;font-style:italic;font-weight:700;line-height:14px;vertical-align:1px}
   .sh-fxtxt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;font-weight:500}
   .sh-req{color:var(--req);font-weight:800;margin-left:2px}
   .sh-ext{margin-left:5px;padding:0 6px;border-radius:999px;background:rgba(124,58,237,.14);color:#6d28d9;font-size:10px;font-weight:600;vertical-align:1px}
@@ -1693,7 +1691,7 @@ function renderEditor(id){
   });
   h+='</tr><tr role="row" class="sh-r-val"><th class="sh-rn sh-lbl" role="rowheader">Giá trị</th>';
   vis.forEach(c=>{
-    const inner=c.fx?'<i class="sh-fxi">fx</i><span class="sh-fxtxt">'+esc(c.fxText)+'</span>':esc(c.defVal);
+    const inner=c.fx?'<span class="sh-fxtxt">'+esc(c.fxText)+'</span>':esc(c.defVal);
     h+=`<td class="sh-val${c.fx?' hasfx':''}${c.fx&&c.fxErr?' bad':''}${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${inner}</div></td>`;
   });
   h+='</tr>';
@@ -1707,7 +1705,7 @@ function renderEditor(id){
   vis.forEach(c=>{
     const stat=[]; if(c.alt) stat.push('đã đổi tên'); if(c.fx) stat.push('công thức'); if(c.req) stat.push('bắt buộc'); if(c.ext) stat.push('cột mở rộng');
     const aria='Cột '+colLetter(c.i)+', tên hiển thị '+c.shown+', tên mặc định '+c.def+(stat.length?', '+stat.join(', '):'');
-    const inner=esc(c.shown)+(c.fx?'<i class="sh-fxi sh-fxr">fx</i>':'');
+    const inner=esc(c.shown);
     h+=`<td class="sh-th${c.alt?' renamed':''}${c.fx?' hasfx':''}${c.ext?' is-ext':''}${c.req?' isreq':''}${c.fx&&c.fxErr?' bad':''}${c.dup?' dup':''}${cs(c)}" role="columnheader" data-i="${c.i}" aria-label="${esc(aria)}"><div class="sh-cell">${inner}</div></td>`;
   });
   h+='</tr>';
