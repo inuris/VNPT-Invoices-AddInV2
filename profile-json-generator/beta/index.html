@@ -126,17 +126,34 @@
   .erp-body{min-width:0}
   .erp-body .co-list{display:none}
   .erp-body > .st,.erp-body > .defs,.erp-body > datalist{display:none}
-  .sh-sum-text{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;color:var(--text);margin:0 0 10px}
-  .sh-sum-text .mut{color:var(--muted);font-weight:500}
-  .sh-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 0 4px;scrollbar-width:thin}
-  .sh-chips:empty{display:none}
-  .sh-chip{flex:none;min-height:0;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #d6d9e0;box-shadow:none;color:var(--text);font-size:12px;font-weight:500;white-space:nowrap}
-  .sh-chip:hover{transform:none;box-shadow:none;border-color:var(--accent)}
-  .sh-chip b{color:var(--muted);font-weight:700;margin-right:5px}
-  .sh-chip.renamed{background:#e0ecfd}
-  .sh-chip.hasfx{background:#dff3e4}
-  .sh-chip.is-ext{background:#ece3fa}
-  .sh-open-btn{display:inline-flex;align-items:center;gap:8px}
+  .tpl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tpl-btns{display:flex;gap:8px;flex-wrap:wrap}
+  button.tpl-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;min-height:34px;font-size:13px;font-weight:600;background:#fff;color:var(--text);border:1px solid #d6d9e0;box-shadow:none}
+  button.tpl-btn:hover{border-color:var(--accent);box-shadow:none;transform:none}
+  button.tpl-btn.changed{background:#e0ecfd;border-color:#9dbcf2;color:#1d4ed8}
+  button.tpl-btn svg{width:13px;height:13px;flex:none}
+  .tpl-n{font-weight:700}
+  .tpl-hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+  .rp-name-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .rp-name-row label{margin:0;font-size:13px}
+  .rp-name-row input{max-width:260px}
+  .rp-ov .rp-groups{display:flex;gap:6px;flex-wrap:wrap}
+  .rp-ov .rp-gbtn{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #d6d9e0;box-shadow:none;min-height:32px;padding:5px 12px;font-weight:600}
+  .rp-ov .rp-gbtn:hover{transform:none;box-shadow:none;border-color:var(--accent)}
+  .rp-gn{background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;line-height:16px}
+  .rp-split{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin:0;color:var(--text)}
+  .rp-split[hidden]{display:none}
+  .rp-split input{width:auto;margin:0}
+  .rp-pop{position:fixed;z-index:60;background:#fff;border:1px solid #d6d9e0;border-radius:12px;box-shadow:0 14px 34px -12px rgba(16,16,24,.35);overflow:auto;padding:10px 14px 14px}
+  .rp-pop[hidden]{display:none}
+  .rp-pop-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:13px}
+  .rp-pop-h .mini{min-height:30px;padding:4px 12px}
+  .rp-pop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}
+  .rp-opt{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500;margin:0;padding:4px 2px;cursor:pointer;color:var(--text)}
+  .rp-opt input{width:auto;margin:2px 0 0;flex:none}
+  .rp-defmark{font-style:normal;font-size:11px;color:var(--muted)}
+  .rp-ov .rp-label{font-weight:700;font-size:14px;font-family:inherit}
+  .rp-name-row label{display:inline-flex;align-items:center}
 
   .sheet-ov{position:fixed;inset:0;z-index:50;background:#fff;display:flex}
   .sheet-ov[hidden]{display:none}
@@ -308,6 +325,7 @@
     .sh-search.open{display:block}
     .sh-bar2{display:none;padding:8px 10px}
     .sh-bar2.open{display:flex}
+    .rp-ov .sh-bar2{display:flex}
     .sh-cell{min-width:110px}
     .sh-insp{top:auto;left:0;right:0;width:auto;height:52%;border-left:0;border-top:1px solid var(--sh-line);border-radius:16px 16px 0 0;transform:translateY(105%);box-shadow:0 -14px 30px -14px rgba(16,16,24,.35)}
     .sh-insp.open{transform:none}
@@ -852,14 +870,9 @@ function addConn(data){
     </details>
 
     <details class="sec erp-sec" ${((data.columnMapping||[]).length||(data.columnOrder||[]).length)?'open':''}>
-      <summary class="st" style="cursor:pointer"><h4>Thứ tự &amp; tên cột</h4><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+      <summary class="st" style="cursor:pointer"><h4>Mẫu nhập hóa đơn</h4><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
       <div class="erp-body">
-        <div class="sh-sum-text" aria-live="polite"></div>
-        <div class="sh-chips" role="list" aria-label="Các cột đã đổi"></div>
-        <button class="primary sh-open-btn" type="button" onclick="sheetOpen('${id}')">
-          <svg data-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-          Mở bảng cột
-        </button>
+        <div class="tpl-btns sh-btns"></div>
         <select class="m-type" hidden aria-hidden="true" onchange="switchMappingType('${id}')">${opts(DOC_TYPES, firstMappingType(data))}</select>
         <input class="m-hrow" type="number" min="1" hidden aria-hidden="true">
         <select class="m-dec" hidden aria-hidden="true" onchange="formToJson()"><option value="">. (mặc định)</option><option value=",">, (dấu phẩy)</option></select>
@@ -870,6 +883,13 @@ function addConn(data){
         <div class="defs"></div>
         <datalist id="${id}-std"></datalist>
       </div>
+    </details>
+
+    <details class="sec rp-sec" ${data.report?'open':''}>
+      <summary class="st" style="cursor:pointer"><h4>Mẫu xuất báo cáo</h4><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+      <div class="rp-name-row"><label for="${id}-rpname">Tên mẫu</label><input id="${id}-rpname" class="rp-name" placeholder="Báo cáo riêng" spellcheck="false" oninput="rpNameInput('${id}',this.value)"></div>
+      <div class="tpl-btns rp-btns"></div>
+      <p class="tpl-hint">Dùng cho Xuất báo cáo (add-in 2.17 trở lên). Mẫu chưa sửa dùng cột mặc định của add-in.</p>
     </details>
 
     <details class="sec enc-sec" ${data.textEncoding?'open':''}>
@@ -903,6 +923,9 @@ function addConn(data){
   }
   initColumnOrderState(id, data);
   initMappingState(id, data);
+  initReportState(id, data);
+  node.querySelector('.rp-name').value = reportState[id].name;
+  renderReportBtns(id);
   renderMapping(id); // vẽ cả danh sách thứ tự cột + tên thay thế
   wireColumnOrderDrag(node.querySelector('.co-list'));
   shWireConn(id);
@@ -1260,6 +1283,8 @@ function collect(){
     if(enc) conn.textEncoding = enc;
     const cm = collectMapping(c.id);
     if(cm.length) conn.columnMapping = cm;
+    const rp = collectReport(c.id);
+    if(rp) conn.report = rp;
 
     out.push(conn);
   }
@@ -1534,13 +1559,17 @@ function renderSheet(id){
   renderSheetPreview(id);
   if(shSheet(id)) renderEditor(id);
 }
+// Số thay đổi so với mẫu mặc định: đổi tên + công thức + giá trị mặc định + cột mở rộng chưa đổi tên (+1 nếu chỉ đổi thứ tự).
+function shEditCount(id,t){
+  const s=shTypeStats(id,t), ext=extInfo(id,t).filter(x=>!x.rename).length;
+  let n=s.ren+s.fx+s.defs+ext;
+  if(!n && JSON.stringify(orderFor(id,t))!==JSON.stringify(naturalOrder(id,t))) n=1;
+  return n;
+}
 function renderSheetPreview(id){
-  const conn=document.getElementById(id), box=conn&&conn.querySelector('.sh-sum-text'); if(!box) return;
-  const lines=[]; let first=null;
-  for(const t of DOC_TYPES){ const s=shTypeStats(id,t); if(!s.changed) continue; if(!first) first=t; lines.push(TYPE_NAMES[t]+': '+shStatParts(s)); }
-  box.innerHTML=lines.length ? lines.map(l=>'<div>'+esc(l)+'</div>').join('') : '<div class="mut">Dùng tên cột mặc định</div>';
-  const chips=conn.querySelector('.sh-chips');
-  chips.innerHTML=first ? shTypeCols(id,first).map(c=>`<button type="button" role="listitem" class="sh-chip ${c.alt?'renamed':''} ${c.fx?'hasfx':''} ${c.ext?'is-ext':''}" data-t="${first}" data-h="${esc(c.h)}" title="Mở bảng cột"><b>${colLetter(c.i)}</b>${c.fx?'fx ':''}${esc(c.shown)}</button>`).join('') : '';
+  const conn=document.getElementById(id), box=conn&&conn.querySelector('.sh-btns'); if(!box) return;
+  const c={}; for(const t of DOC_TYPES) c[t]=shEditCount(id,t);
+  box.innerHTML=tplBtnsHtml(c,'sh');
 }
 function shTypeChanged(id,t){ return shTypeStats(id,t).changed; }
 
@@ -2390,7 +2419,8 @@ function shWireOverlay(root){
 }
 function shWireConn(id){
   const conn=document.getElementById(id);
-  conn.querySelector('.sh-chips').addEventListener('click',e=>{ const b=e.target.closest('.sh-chip'); if(b) sheetOpen(id,b.dataset.h,b.dataset.t); });
+  conn.querySelector('.sh-btns').addEventListener('click',e=>{ const b=e.target.closest('.tpl-btn'); if(b) sheetOpen(id,null,b.dataset.t); });
+  conn.querySelector('.rp-btns').addEventListener('click',e=>{ const b=e.target.closest('.tpl-btn'); if(b) rpOpen(id,b.dataset.t); });
   conn.querySelector('.m-hrow').addEventListener('input',()=>renderSheet(id));
   const defs=conn.querySelector('.defs');
   const onDefs=()=>{ if(shSheet(id)) return; renderSheet(id); }; // khi trình sửa đang mở, các hàm sửa tự vẽ lại
@@ -2410,6 +2440,443 @@ document.addEventListener('keydown',e=>{
   if(shSt(ov.id).sel){ ov.inspOpen=false; shSelect(ov.id,null,null); return; } // Esc lần 1: bỏ chọn cột, lần 2: thoát
   sheetExit();
 });
+
+// ================= Mẫu xuất báo cáo (khối report, add-in >= 2.17) =================
+// Cột mặc định của add-in (vnpt-config.json > export.columns). header = mã cột, path = trường API.
+const RP_DEFAULT = {
+  GTGT:[['STT','STT','#stt','int'],['MauSo','Mẫu số','InvoicePattern','text'],['KyHieu','Ký hiệu','SerialNo','text'],['SoHoaDon','Số hóa đơn','InvoiceNo','int'],
+    ['TrangThai','Trạng thái HĐ','Type','type'],['NgayHoaDon','Ngày hóa đơn','ArisingDate','date'],['TenDonVi','Tên đơn vị','CusName','text'],
+    ['HoTenNguoiMuaHang','Họ tên người mua hàng','Buyer','text'],['MaSoThue','Mã số thuế khách hàng','CusTaxCode','text'],
+    ['TienTruocThue','Tổng tiền trước thuế','#rateGross','number'],['ThueSuat','Thuế suất','#rate','text'],['TienThue','Tổng tiền thuế','#rateVat','number'],['TongTien','Tổng tiền hóa đơn','#rateTotal','number']],
+  PXK:[['STT','STT','#stt','int'],['MauSo','Mẫu số','InvoicePattern','text'],['KyHieu','Ký hiệu','SerialNo','text'],['SoPhieu','Số phiếu','InvoiceNo','int'],
+    ['TrangThai','Trạng thái','Type','type'],['NgayLap','Ngày lập','ArisingDate','date'],['DonViNhan','Đơn vị nhận','CusName','text'],['MaSoThue','Mã số thuế','CusTaxCode','text'],
+    ['LenhDieuDong','Lệnh điều động','LDDNBo','text'],['TongTien','Tổng tiền','Amount','number']],
+  CTT:[['STT','STT','#stt','int'],['MauSo','Mẫu số','#pattern','text'],['KyHieu','Ký hiệu','CTu/DLCTu/TTChung/KHCTu','text'],['SoChungTu','Số chứng từ','CTu/DLCTu/TTChung/SCTu','int'],
+    ['NLap','Ngày lập','CTu/DLCTu/TTChung/NLap','date'],['Ten','Họ và tên người nộp thuế','CTu/DLCTu/NDCTu/NNT/Ten','text'],
+    ['MST','Mã số thuế (hoặc CMND/CCCD)','CTu/DLCTu/NDCTu/NNT/MST|CTu/DLCTu/NDCTu/NNT/TTKhac/TTin[TTruong=CusTaxCode]/DLieu|CTu/DLCTu/NDCTu/NNT/CCCDan','text'],
+    ['TTNCThue','Thu nhập chịu thuế','CTu/DLCTu/NDCTu/TTNCNKTru/TTNCThue','number'],['SThue','Số tiền thuế','CTu/DLCTu/NDCTu/TTNCNKTru/SThue','number']]
+};
+// Trường API chọn thêm, chia nhóm như trang Thống kê chi tiết hóa đơn: [path, nhãn, kiểu, giá trị mẫu].
+const RP_SELLER=[['ComName','Tên công ty','text','Công ty TNHH ABC'],['ComTaxCode','Mã số thuế công ty','text','0312345678'],['ComAddress','Địa chỉ công ty','text','123 Đường ABC, TP.HCM'],
+  ['ComPhone','Số điện thoại công ty','text','0909123123'],['ComBankName','Tên ngân hàng của công ty','text','Vietcombank'],['ComBankNo','Số tài khoản của công ty','text','0071000123456'],
+  ['ComEmail','Địa chỉ thư điện tử','text','ketoan@abc.vn'],['ComFax','Fax','text',''],['ComWebsite','Website','text','abc.vn'],
+  ['MDVQHNSACH_NBAN','Mã đơn vị quan hệ ngân sách người bán','text',''],['MCHang','Mã cửa hàng','text','CH01'],['TCHang','Tên cửa hàng','text','Cửa hàng số 1'],
+  ['MDDKDoanh','Mã địa điểm kinh doanh','text',''],['TDDKDoanh','Tên địa điểm kinh doanh','text',''],['DCDDKDoanh','Địa chỉ địa điểm kinh doanh','text','']];
+const RP_BUYER=[['CusCode','Mã khách hàng','text','KH0001'],['CusName','Tên khách hàng (Tên đơn vị)','text','Công ty TNHH Thương mại XYZ'],['Buyer','Tên người mua hàng','text','Nguyễn Văn A'],
+  ['CusTaxCode','Mã số thuế khách hàng','text','0109876543'],['CusAddress','Địa chỉ khách hàng','text','45 Lê Lợi, Quận 1'],['CusPhone','Số điện thoại khách hàng','text','0912345678'],
+  ['CusBankName','Tên ngân hàng của khách hàng','text',''],['CusBankNo','Số tài khoản khách hàng','text',''],['MDVQHNSACH_NMUA','Mã đơn vị quan hệ ngân sách người mua','text',''],
+  ['CMND','Căn cước công dân','text',''],['SHChieu','Số hộ chiếu','text',''],['QTich','Quốc tịch','text',''],['SThe','Số thẻ thanh toán','text',''],['TThe','Tên thẻ thanh toán','text','']];
+const RP_EXTRAS=['Extra','Extra1','Extra2','Extra3','Extra4','Extra5','Extra6','Extra7','Extra8','Extra9','Extra10','Extra11','Extra12'].map(x=>[x,x,'text','']);
+const RP_INV_COMMON=[['#stt','STT','int','1'],['InvoiceName','Tên loại hóa đơn','text','Hóa đơn GTGT'],['Type','Trạng thái HĐ (Gốc/Thay thế/Điều chỉnh)','type','Gốc'],
+  ['InvoicePattern','Mẫu số','text','1/001'],['SerialNo','Ký hiệu','text','C26TAA'],['InvoiceNo','Số hóa đơn','int','17'],['ArisingDate','Ngày hóa đơn','date','2026-11-26'],
+  ['CreateDate','Ngày tạo','date','2026-11-26'],['PublishDate','Ngày phát hành','date','2026-11-26'],['CreateBy','Người tạo HĐ','text','admin'],['PublishBy','Người phát hành HĐ','text','admin'],
+  ['Fkey','Fkey hóa đơn','text','HD000017'],['MTC','Mã cơ quan thuế','text','88BC76565430'],['Note','Ghi chú','text',''],['ProcessInvNote','Ghi chú xử lý HĐ','text',''],
+  ['EmailDeliver','Email khách hàng','text','khach@xyz.vn'],['SMSDeliver','Số điện thoại gửi SMS','text',''],['Kind_of_Payment','Hình thức thanh toán','text','CK'],
+  ['CurrencyUnit','Loại tiền tệ','text','VND'],['ExchangeRate','Tỷ giá','number','1'],['Discount_Rate','Tỉ lệ chiết khấu','number','0'],['Discount_Amount','Số tiền chiết khấu','number','0'],
+  ['Total','Tổng tiền trước thuế (cả hóa đơn)','number','2000000'],['VAT_Rate','Thuế suất (cả hóa đơn)','vatrate','10%'],['VAT_Amount','Tổng tiền thuế (cả hóa đơn)','number','180000'],
+  ['Amount','Tổng tiền thanh toán (cả hóa đơn)','number','2180000'],['Amount_words','Số tiền bằng chữ','text','Hai triệu một trăm tám mươi nghìn đồng'],
+  ['SBKE','Số bảng kê','text',''],['NBKE','Ngày bảng kê','date',''],['PatternAdjust','Mẫu số hóa đơn có liên quan','text',''],['SerialAdjust','Ký hiệu hóa đơn có liên quan','text',''],
+  ['NoAdjust','Số hóa đơn có liên quan','int',''],['ArisingDateAdjust','Ngày lập hóa đơn có liên quan','date','']];
+const RP_PXK_INV=[['LDDNBo','Lệnh điều động','text','LDD0011'],['PTVCHUYEN','Phương tiện vận chuyển','text','61C-13852'],['HVTNXHANG','Người xuất hàng','text','Nguyễn Văn X'],['TNVCHUYEN','Người vận chuyển','text','Trần Văn V']];
+const RP_TAX=[['#rateGross','Tiền trước thuế (mỗi dòng 1 thuế suất)','number','1000000'],['#rate','Thuế suất (mỗi dòng 1 thuế suất)','text','10%'],
+  ['#rateVat','Tiền thuế (mỗi dòng 1 thuế suất)','number','100000'],['#rateTotal','Tổng tiền (mỗi dòng 1 thuế suất)','number','1100000'],
+  ['GrossValue0','Tiền trước thuế 0%','number','0'],['VatAmount0','Tiền thuế 0%','number','0'],['GrossValue5','Tiền trước thuế 5%','number','0'],['VatAmount5','Tiền thuế 5%','number','0'],
+  ['GrossValue8','Tiền trước thuế 8%','number','1000000'],['VatAmount8','Tiền thuế 8%','number','80000'],['GrossValue10','Tiền trước thuế 10%','number','1000000'],['VatAmount10','Tiền thuế 10%','number','100000'],
+  ['GrossValueNonTax','Tiền trước thuế không chịu thuế (KCT)','number','0'],['GROSSVALUEOTHER','Tiền trước thuế suất khác','number','0'],['VATAMOUNTOTHER','Tiền thuế suất khác','number','0'],
+  ['ConvertedAmount','Số tiền chuyển đổi ngoại tệ','number','0']];
+const RP_PROD=[['#line','Dòng','int','1'],['Code','Mã sản phẩm','text','SP001'],['ProdName','Tên sản phẩm','text','Bút bi Thiên Long'],['ProdUnit','Đơn vị tính','text','Cây'],
+  ['ProdQuantity','Số lượng','number','10'],['ProdPrice','Đơn giá','number','5000'],['Discount','Tỷ lệ CK','number','0'],['DiscountAmount','Tiền CK','number','0'],
+  ['Total','Thành tiền','number','50000'],['VATRate','Thuế suất','vatrate','10%'],['VATAmount','Tiền thuế','number','5000'],['DiscountNonTax','Giảm trừ không chịu thuế','number',''],
+  ['Amount','Thành tiền sau thuế','number','55000'],['ProdType','Loại hàng hóa','int','1'],['IsSum','Tính chất','int','0'],['Remark','Đánh dấu','text',''],
+  ['Extra','Extra (sản phẩm)','text',''],['Extra1','Extra1 (sản phẩm)','text',''],['Extra2','Extra2 (sản phẩm)','text',''],['ProdNo','ProdNo','text',''],
+  ['SKhung','Số khung','text',''],['SMay','Số máy','text',''],['BKSPTVChuyen','Biển kiểm soát phương tiện vận chuyển','text',''],['TNGHang','Tên người gửi hàng','text',''],
+  ['DCNGHang','Địa chỉ người gửi hàng','text',''],['MSTNGHang','MST người gửi hàng','text',''],['MDDNGHang','Số định danh người gửi hàng','text',''],
+  ['TyLeTinhThue','Tỷ lệ tính thuế','number',''],['SoTienGiamThue','Số tiền giảm thuế','number','']].map(([p,l,d,s])=>[p.startsWith('#')?p:'Products/item/'+p,l,d,s]);
+const RP_CTT_N='CTu/DLCTu/NDCTu/';
+const RP_GROUPS={
+  GTGT:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người mua',items:RP_BUYER},{g:'Thông tin hóa đơn',items:RP_INV_COMMON.concat(RP_EXTRAS)},
+    {g:'Tiền theo thuế suất',items:RP_TAX},{g:'Thông tin sản phẩm',items:RP_PROD}],
+  PXK:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người nhận',items:RP_BUYER},
+    {g:'Thông tin phiếu',items:RP_INV_COMMON.filter(x=>!/^(VAT_|Discount_)/.test(x[0])).map(x=>x[0]==='InvoiceNo'?['InvoiceNo','Số phiếu','int','3']:x[0]==='InvoiceName'?['InvoiceName','Tên loại chứng từ','text','Phiếu xuất kho kiêm vận chuyển nội bộ']:x).concat(RP_PXK_INV,RP_EXTRAS)},
+    {g:'Thông tin sản phẩm',items:RP_PROD.filter(x=>!/VAT|DiscountNonTax|TyLeTinhThue|SoTienGiamThue/.test(x[0]))}],
+  CTT:[{g:'Thông tin chứng từ',items:[['#stt','STT','int','1'],['#pattern','Mẫu số','text','03/TNCN'],['CTu/DLCTu/TTChung/KHCTu','Ký hiệu','text','CT/26E'],
+      ['CTu/DLCTu/TTChung/SCTu','Số chứng từ','int','12'],['CTu/DLCTu/TTChung/NLap','Ngày lập','date','2026-11-26'],['Fkey','Fkey','text',''],['TThai','Trạng thái','text','']]},
+    {g:'Người nộp thuế',items:[[RP_CTT_N+'NNT/Ten','Họ và tên','text','Nguyễn Văn B'],[RP_DEFAULT.CTT[6][2],'Mã số thuế (hoặc CMND/CCCD)','text','8123456789'],
+      [RP_CTT_N+'NNT/DChi','Địa chỉ','text','12 Trần Phú, Hà Nội'],[RP_CTT_N+'NNT/QTich','Quốc tịch','text','Việt Nam'],[RP_CTT_N+'NNT/CNCTru','Cá nhân cư trú','text','1'],
+      [RP_CTT_N+'NNT/CCCDan','Số CCCD','text',''],[RP_CTT_N+'NNT/SDThoai','Số điện thoại','text',''],[RP_CTT_N+'NNT/DCTDTu','Email','text',''],[RP_CTT_N+'NNT/GChu','Ghi chú','text','']]},
+    {g:'Thu nhập và thuế',items:[[RP_CTT_N+'TTNCNKTru/KTNhap','Khoản thu nhập','text','Tiền lương'],[RP_CTT_N+'TTNCNKTru/TThang','Từ tháng','text','01'],
+      [RP_CTT_N+'TTNCNKTru/DThang','Đến tháng','text','12'],[RP_CTT_N+'TTNCNKTru/Nam','Năm','text','2026'],[RP_CTT_N+'TTNCNKTru/TTNCThue','Thu nhập chịu thuế','number','120000000'],
+      [RP_CTT_N+'TTNCNKTru/TTNTThue','Thu nhập tính thuế','number','20000000'],[RP_CTT_N+'TTNCNKTru/SThue','Số tiền thuế','number','1000000'],
+      [RP_CTT_N+'TTNCNKTru/BHiem','Bảo hiểm','number','0'],[RP_CTT_N+'TTNCNKTru/TThien','Từ thiện','number','0']]}]
+};
+const RP_LINE_PREFIX='products/item/';
+const RP_DTYPE_LABEL={text:'Chữ',int:'Số nguyên',number:'Số',date:'Ngày',type:'Trạng thái HĐ',status:'Trạng thái',vatrate:'Thuế suất'};
+
+// state theo kết nối: name, types[t] = null (dùng mặc định) | [{src:'h'|'p'|'f'|'v', key, title, dataType, raw}], split (GTGT, null = mặc định),
+// keep = phần giữ nguyên khi xuất lại (startRow, header, activeSheet, excluded, các mẫu khác)
+const reportState={};
+function rpDef(t,h){ return (RP_DEFAULT[t]||[]).find(d=>d[0].toLowerCase()===String(h||'').toLowerCase()); }
+function rpItem(t,path){ const lp=String(path||'').toLowerCase(); for(const g of RP_GROUPS[t]||[]) for(const it of g.items) if(it[0].toLowerCase()===lp) return Object.assign({g:g.g},{path:it[0],label:it[1],dtype:it[2],sample:it[3]}); return null; }
+function rpDefaultCols(t){ return (RP_DEFAULT[t]||[]).map(d=>({src:'h',key:d[0],title:''})); }
+function initReportState(id,data){
+  const r=(data&&data.report)||{}, st={name:'',types:{GTGT:null,PXK:null,CTT:null},split:null,keep:{}};
+  ['startRow','header','activeSheet','excluded'].forEach(k=>{ if(r[k]!==undefined) st.keep[k]=r[k]; });
+  const tpls=Array.isArray(r.templates)?r.templates.filter(x=>x&&typeof x==='object'):[];
+  let idx=-1;
+  if(tpls.length){ if(typeof r.template==='string' && r.template!=='') idx=tpls.findIndex(x=>String(x.name||'').toLowerCase()===r.template.toLowerCase()); if(idx<0) idx=0; }
+  if(idx>=0){
+    const tp=tpls[idx];
+    st.name=String(tp.name||'');
+    if(typeof tp.splitByTaxRate==='boolean') st.split=tp.splitByTaxRate;
+    ['startRow','header','activeSheet'].forEach(k=>{ if(st.keep[k]===undefined && tp[k]!==undefined) st.keep[k]=tp[k]; });
+    for(const tt of (tp.types||[])){
+      const t=String((tt&&tt.type)||'').toUpperCase(); if(!st.types.hasOwnProperty(t) || !Array.isArray(tt.columns) || !tt.columns.length) continue;
+      st.types[t]=tt.columns.filter(c=>c&&typeof c==='object').map(c=>{
+        if(c.header && String(c.header).trim()) { const d=rpDef(t,c.header); return {src:'h',key:d?d[0]:String(c.header).trim(),title:c.title||'',dataType:c.dataType||'',raw:d?null:c}; }
+        if(c.path && String(c.path).trim()) return {src:'p',key:String(c.path).trim(),title:c.title||'',dataType:c.dataType||''};
+        if(c.formula && String(c.formula).trim()) return {src:'f',key:String(c.formula),title:c.title||'',dataType:c.dataType||''};
+        return {src:'v',key:c.value==null?'':String(c.value),title:c.title||'',dataType:c.dataType||''};
+      });
+    }
+    st.keep.others=tpls.filter((x,i)=>i!==idx);
+    st.keep.otherIdx=idx;
+  }
+  reportState[id]=st;
+}
+function rpColInfo(t,c){
+  // nhãn nguồn, tiêu đề mặc định, kiểu, mẫu
+  if(c.src==='h'){ const d=rpDef(t,c.key), it=d?rpItem(t,d[2]):null; return {code:c.key,label:d?d[1]:c.key,defTitle:d?d[1]:c.key,dtype:d?d[3]:'text',sample:it?it.sample:'',path:d?d[2]:'',isDef:!!d,g:it?it.g:'Cột mặc định'}; }
+  if(c.src==='p'){ const it=rpItem(t,c.key), code=c.key.toLowerCase().startsWith(RP_LINE_PREFIX)?'SP/'+c.key.slice(RP_LINE_PREFIX.length):c.key;
+    return {code,label:it?it.label:c.key,defTitle:it?it.label:c.key,dtype:it?it.dtype:'text',sample:it?it.sample:'',path:c.key,g:it?it.g:'Trường API'}; }
+  if(c.src==='f') return {code:c.key,label:'Công thức',defTitle:'Công thức',dtype:'text',sample:'',path:'',g:'Công thức'};
+  return {code:'"'+c.key+'"',label:'Giá trị cố định',defTitle:c.key,dtype:'text',sample:c.key,path:'',g:'Giá trị cố định'};
+}
+function rpCols(id,t){ const st=reportState[id]; return (st&&st.types[t])||rpDefaultCols(t); }
+function rpIsDefault(t,cols){
+  const d=RP_DEFAULT[t]||[]; if(cols.length!==d.length) return false;
+  return cols.every((c,i)=>c.src==='h' && c.key.toLowerCase()===d[i][0].toLowerCase() && (!c.title || c.title===d[i][1]) && !c.dataType);
+}
+function rpHasLines(cols){ return cols.some(c=>c.src==='p' && (c.key.toLowerCase().startsWith(RP_LINE_PREFIX) || c.key==='#line')); }
+// Số thay đổi so với mặc định: cột thêm + cột bỏ + cột đổi tên (+1 nếu chỉ đổi thứ tự).
+function rpEditCount(id,t){
+  const st=reportState[id], cols=st&&st.types[t]; if(!cols || rpIsDefault(t,cols)) return 0;
+  const d=(RP_DEFAULT[t]||[]).map(x=>x[0].toLowerCase()), have=cols.filter(c=>c.src==='h').map(c=>c.key.toLowerCase());
+  const added=cols.filter(c=>c.src!=='h' || !d.includes(c.key.toLowerCase())).length, removed=d.filter(h=>!have.includes(h)).length;
+  const ren=cols.filter(c=>{ const i=rpColInfo(t,c); return c.title && c.title!==i.defTitle; }).length;
+  const n=added+removed+ren; return n || 1;
+}
+function collectReport(id){
+  const st=reportState[id]; if(!st) return null;
+  const out={};
+  for(const k of ['startRow','header','activeSheet']) if(st.keep[k]!==undefined) out[k]=st.keep[k];
+  const types=[];
+  for(const t of ['GTGT','PXK','CTT']){
+    const cols=st.types[t]; if(!cols || !cols.length || rpIsDefault(t,cols)) continue;
+    types.push({type:t,columns:cols.map(c=>{
+      const i=rpColInfo(t,c), o={};
+      if(c.src==='h'){ if(c.raw){ Object.assign(o,c.raw); if(c.title) o.title=c.title; return o; } o.header=c.key; if(c.title && c.title!==i.defTitle) o.title=c.title; if(c.dataType) o.dataType=c.dataType; return o; }
+      if(c.src==='p') o.path=c.key; else if(c.src==='f') o.formula=c.key; else o.value=c.key;
+      o.title=c.title||i.defTitle;
+      const dt=c.dataType||i.dtype; if(dt && dt!=='text') o.dataType=dt;
+      return o;
+    })});
+  }
+  let split=st.split;
+  const g=st.types.GTGT; if(g && rpHasLines(g)) split=false;
+  const others=st.keep.others||[];
+  if(types.length || split===false){
+    const name=(st.name||'').trim()||'Báo cáo riêng';
+    const mine={name}; if(split===false) mine.splitByTaxRate=false; mine.types=types;
+    const tpls=others.slice(); tpls.splice(Math.min(st.keep.otherIdx||0,tpls.length),0,mine);
+    out.template=name;
+    if(st.keep.excluded!==undefined) out.excluded=st.keep.excluded;
+    out.templates=tpls;
+  } else {
+    if(st.keep.excluded!==undefined) out.excluded=st.keep.excluded;
+    if(others.length) out.templates=others;
+  }
+  return Object.keys(out).length?out:null;
+}
+
+// ---- nút Mẫu GTGT / PXK / CTT trong form ----
+const ICON_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+function tplBtnsHtml(counts,act){
+  return ['GTGT','PXK','CTT'].map(t=>{ const n=counts[t]||0;
+    return `<button type="button" class="tpl-btn${n?' changed':''}" data-t="${t}" data-act="${act}" title="${n?n+' thay đổi so với mặc định':'Đang dùng mặc định'}">Mẫu ${t}${n?` <span class="tpl-n">${n}</span>${ICON_PEN}`:''}</button>`; }).join('');
+}
+function renderReportBtns(id){
+  const conn=document.getElementById(id), box=conn&&conn.querySelector('.rp-btns'); if(!box) return;
+  const c={}; ['GTGT','PXK','CTT'].forEach(t=>c[t]=rpEditCount(id,t));
+  box.innerHTML=tplBtnsHtml(c,'rp');
+}
+
+// ---- trình sửa mẫu báo cáo ----
+const rpv={open:false,id:null,t:'GTGT',sel:-1,snap:null,el:null,menu:null,drag:null,edit:null};
+function rpEnsure(){
+  if(rpv.el) return rpv.el;
+  const SV=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const el=document.createElement('div'); el.className='sheet-ov rp-ov'; el.hidden=true;
+  el.innerHTML=`
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Mẫu xuất báo cáo">
+    <div class="sh-top">
+      <div class="sh-title"></div>
+      <div class="sh-seg" role="tablist" aria-label="Loại chứng từ"></div>
+      <select class="sh-typesel" aria-label="Loại chứng từ">${['GTGT','PXK','CTT'].map(t=>`<option value="${t}">${TYPE_NAMES[t]}</option>`).join('')}</select>
+      <span class="spacer"></span>
+      <button class="mini sh-exit" type="button">Thoát</button>
+      <button class="primary mini sh-done" type="button">Lưu</button>
+    </div>
+    <div class="sh-bar2 rp-bar"><div class="rp-groups"></div><span class="spacer"></span>
+      <label class="rp-split"><input type="checkbox" class="rp-split-cb"> Tách dòng theo thuế suất</label>
+      <button class="mini rp-reset" type="button">Khôi phục mặc định</button></div>
+    <div class="sh-main">
+      <div class="sh-left">
+        <div class="sh-scroll" tabindex="0" aria-label="Bảng cột báo cáo"><div class="sh-tablewrap"></div><div class="sh-ind"></div></div>
+        <div class="sh-foot"><span class="sh-notice" aria-live="polite"></span><span class="spacer"></span><span class="sh-foot-sum"></span></div>
+      </div>
+      <aside class="sh-insp" aria-label="Chi tiết cột">
+        <div class="sh-insp-head"><b class="in-title">Chi tiết cột</b><button class="mini in-close" type="button">Đóng</button></div>
+        <div class="in-empty"><div>Bấm 1 cột để đổi tên hoặc vị trí</div><div>Kéo chữ cột để đổi vị trí</div><div>Thêm, bớt cột bằng các nút nhóm phía trên</div></div>
+        <div class="in-body" hidden>
+          <div class="in-sec"><div class="in-def-name rp-label"></div><div class="in-note rp-src"></div></div>
+          <div class="in-sec"><label for="rp-title">Tên cột</label><input id="rp-title" class="rp-title-in" spellcheck="false"></div>
+          <div class="in-sec"><label>Vị trí</label>
+            <div class="in-pos">
+              <button class="mini" type="button" data-act="first" title="Về đầu" aria-label="Về đầu">${SV('<polyline points="14 6 8 12 14 18"/><line x1="5" y1="5" x2="5" y2="19"/>')}</button>
+              <button class="mini" type="button" data-act="left" title="Sang trái" aria-label="Sang trái">${SV('<polyline points="15 6 9 12 15 18"/>')}</button>
+              <button class="mini" type="button" data-act="right" title="Sang phải" aria-label="Sang phải">${SV('<polyline points="9 6 15 12 9 18"/>')}</button>
+              <button class="mini" type="button" data-act="last" title="Về cuối" aria-label="Về cuối">${SV('<polyline points="10 6 16 12 10 18"/><line x1="19" y1="5" x2="19" y2="19"/>')}</button>
+            </div>
+          </div>
+          <div class="in-sec"><button class="mini danger in-del rp-del" type="button">Bỏ cột</button></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <div class="rp-pop" hidden></div>`;
+  document.body.appendChild(el); rpv.el=el;
+  rpWire(el);
+  return el;
+}
+function rpOpen(id,t){
+  if(!reportState[id]) initReportState(id,{});
+  rpEnsure();
+  rpv.id=id; rpv.t=t||'GTGT'; rpv.sel=-1; rpv.open=true; rpv.edit=null;
+  rpv.snap=JSON.stringify(reportState[id]);
+  rpv.el.hidden=false; document.body.style.overflow='hidden';
+  rpRender();
+  rpv.el.querySelector('.sh-scroll').focus({preventScroll:true});
+}
+function rpClose(save){
+  if(!rpv.open) return;
+  rpCommitEdit(true);
+  if(!save){ reportState[rpv.id]=JSON.parse(rpv.snap); }
+  rpv.open=false; rpv.el.hidden=true; rpPopClose(); document.body.style.overflow='';
+  renderReportBtns(rpv.id); formToJson();
+}
+function rpExit(){
+  rpCommitEdit(true);
+  if(JSON.stringify(reportState[rpv.id])!==rpv.snap && !confirm('Bỏ các thay đổi mẫu báo cáo vừa sửa?')) return;
+  rpClose(false);
+}
+function rpSetCols(cols){ const st=reportState[rpv.id]; st.types[rpv.t]=cols; }
+function rpMut(){ return rpCols(rpv.id,rpv.t).map(c=>Object.assign({},c)); }
+function rpNotice(text){ const n=rpv.el.querySelector('.sh-notice'); n.textContent=text||''; clearTimeout(rpNotice.t); if(text) rpNotice.t=setTimeout(()=>{ n.textContent=''; },5000); }
+function rpRender(){
+  const el=rpv.el, id=rpv.id, t=rpv.t, st=reportState[id], conn=document.getElementById(id);
+  const cols=rpCols(id,t), custom=!!st.types[t] && !rpIsDefault(t,st.types[t]);
+  const nm=conn.querySelector('.f-name').value.trim(), idx=[...document.querySelectorAll('.conn')].indexOf(conn)+1;
+  el.querySelector('.sh-title').textContent='Mẫu xuất báo cáo - '+(nm||('Kết nối '+idx));
+  el.querySelector('.sh-seg').innerHTML=['GTGT','PXK','CTT'].map(x=>`<button type="button" role="tab" aria-selected="${x===t}" class="${x===t?'on':''}" data-t="${x}">${TYPE_NAMES[x]}${rpEditCount(id,x)?'<span class="dot"></span>':''}</button>`).join('');
+  el.querySelector('.sh-typesel').value=t;
+  el.querySelector('.rp-groups').innerHTML=(RP_GROUPS[t]||[]).map((g,gi)=>{
+    const n=g.items.filter(it=>rpFind(cols,t,it[0])>=0).length;
+    return `<button type="button" class="mini rp-gbtn" data-g="${gi}" aria-haspopup="true">${esc(g.g)}${n?` <span class="rp-gn">${n}</span>`:''} <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`; }).join('');
+  const lines=t==='GTGT' && rpHasLines(cols);
+  const sp=el.querySelector('.rp-split'); sp.hidden=t!=='GTGT';
+  const cb=el.querySelector('.rp-split-cb'); cb.checked=lines?false:st.split!==false; cb.disabled=lines;
+  sp.title=lines?'Có cột sản phẩm: mỗi dòng hàng 1 dòng, không tách theo thuế suất':'Hóa đơn nhiều thuế suất ra nhiều dòng';
+  el.querySelector('.rp-reset').disabled=!custom;
+  // bảng
+  const sel=rpv.sel>=0&&rpv.sel<cols.length?rpv.sel:-1; rpv.sel=sel;
+  const cs=i=>i===sel?' colsel':'';
+  let h='<table class="sh-table" role="grid" aria-label="Cột báo cáo"><tbody>';
+  h+='<tr class="sh-r-orig"><th class="sh-rn sh-lbl">Cột gốc</th>';
+  cols.forEach((c,i)=>{ const inf=rpColInfo(t,c); h+=`<td class="sh-orig${cs(i)}" data-i="${i}" title="${esc(inf.g+': '+inf.label)}"><div class="sh-cell">${esc(inf.code)}</div></td>`; });
+  h+='</tr><tr class="sh-r-alt"><th class="sh-rn sh-lbl">Đổi tên</th>';
+  cols.forEach((c,i)=>{ const inf=rpColInfo(t,c), v=c.title&&c.title!==inf.defTitle?c.title:''; h+=`<td class="sh-alt rp-alt${cs(i)}" data-i="${i}"><div class="sh-cell">${esc(v)}</div></td>`; });
+  h+='</tr><tr class="sh-split"><th class="sh-rn sh-corner"></th>';
+  cols.forEach((c,i)=>{ h+=`<th class="sh-letter${cs(i)}" data-i="${i}">${colLetter(i)}</th>`; });
+  h+='</tr><tr><th class="sh-rn">1</th>';
+  cols.forEach((c,i)=>{ const inf=rpColInfo(t,c), ren=c.title&&c.title!==inf.defTitle; h+=`<td class="sh-th${ren?' renamed':''}${cs(i)}" data-i="${i}"><div class="sh-cell">${esc(c.title||inf.defTitle)}</div></td>`; });
+  h+='</tr>';
+  for(let r=0;r<2;r++){
+    h+=`<tr><th class="sh-rn">${r+2}</th>`;
+    cols.forEach((c,i)=>{ const inf=rpColInfo(t,c); let v=inf.sample; if(c.src==='h'&&c.key==='STT'||c.src==='p'&&(c.key==='#stt'||c.key==='#line')) v=String(r+1);
+      h+=`<td class="sh-demo${cs(i)}" data-i="${i}"><div class="sh-cell">${esc(v==null?'':v)}</div></td>`; });
+    h+='</tr>';
+  }
+  h+='</tbody></table>';
+  if(!cols.length) h+='<div class="sh-empty">Chưa có cột nào. Chọn cột ở các nút nhóm phía trên.</div>';
+  const wrap=el.querySelector('.sh-tablewrap'), sc=el.querySelector('.sh-scroll');
+  wrap.innerHTML=h;
+  const table=wrap.querySelector('table'), need=Math.ceil((sc.clientHeight-table.offsetHeight)/24);
+  if(need>0 && cols.length){ let rows=''; for(let k=1;k<=Math.min(need,60);k++){ rows+=`<tr><th class="sh-rn">${3+k}</th>`; cols.forEach((c,i)=>{ rows+=`<td class="sh-blank${cs(i)}" data-i="${i}"><div class="sh-cell"></div></td>`; }); rows+='</tr>'; } table.tBodies[0].insertAdjacentHTML('beforeend',rows); }
+  const nEd=rpEditCount(id,t);
+  el.querySelector('.sh-foot-sum').textContent=cols.length+' cột'+(nEd?', '+nEd+' thay đổi':', mặc định');
+  rpInsp();
+}
+function rpFind(cols,t,path){
+  const lp=String(path).toLowerCase();
+  return cols.findIndex(c=>{ if(c.src==='p') return c.key.toLowerCase()===lp; if(c.src==='h'){ const d=rpDef(t,c.key); return !!d && d[2].toLowerCase()===lp; } return false; });
+}
+function rpInsp(){
+  const el=rpv.el, t=rpv.t, cols=rpCols(rpv.id,t), c=cols[rpv.sel], ins=el.querySelector('.sh-insp');
+  ins.classList.toggle('open',!!c); el.querySelector('.sh-main').classList.toggle('insp-open',!!c);
+  el.querySelector('.in-empty').hidden=!!c; el.querySelector('.in-body').hidden=!c;
+  el.querySelector('.in-title').textContent=c?'Cột '+colLetter(rpv.sel):'Chi tiết cột';
+  if(!c) return;
+  const inf=rpColInfo(t,c);
+  el.querySelector('.rp-label').textContent=inf.label;
+  el.querySelector('.rp-src').textContent=inf.g+(inf.path&&inf.path!==inf.label?' ('+inf.code+')':'');
+  const ti=el.querySelector('.rp-title-in');
+  if(document.activeElement!==ti){ ti.value=c.title&&c.title!==inf.defTitle?c.title:''; }
+  ti.placeholder=inf.defTitle;
+  const n=cols.length; el.querySelectorAll('.in-pos button').forEach(b=>{ const a=b.dataset.act; b.disabled=(a==='first'||a==='left')?rpv.sel===0:rpv.sel===n-1; });
+}
+function rpSelect(i){
+  rpv.sel=i; const el=rpv.el;
+  el.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('colsel',+x.dataset.i===i));
+  rpInsp();
+  const cell=el.querySelector('.sh-th[data-i="'+i+'"]'); if(cell) cell.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function rpSetTitle(i,v){
+  const cols=rpMut(), c=cols[i]; if(!c) return;
+  const inf=rpColInfo(rpv.t,c); v=String(v||'').trim();
+  c.title=v===inf.defTitle?'':v;
+  if(c.src!=='h' && !c.title) c.title='';
+  rpSetCols(cols); rpRender();
+}
+function rpMove(from,to){
+  const cols=rpMut(); if(to<0||to>=cols.length||from===to) return;
+  const [c]=cols.splice(from,1); cols.splice(to,0,c); rpSetCols(cols); rpv.sel=to; rpRender();
+}
+function rpRemove(i){ const cols=rpMut(); cols.splice(i,1); rpSetCols(cols); rpv.sel=-1; rpRender(); }
+function rpToggle(path,on){
+  const t=rpv.t, cols=rpMut(), i=rpFind(cols,t,path);
+  if(on && i<0){
+    const d=(RP_DEFAULT[t]||[]).find(x=>x[2].toLowerCase()===String(path).toLowerCase());
+    cols.push(d?{src:'h',key:d[0],title:''}:{src:'p',key:path,title:''});
+    rpSetCols(cols); rpv.sel=cols.length-1;
+    if(t==='GTGT' && String(path).toLowerCase().startsWith(RP_LINE_PREFIX) && !rpHasLines(rpCols(rpv.id,t).slice(0,-1))) rpNotice('Có cột sản phẩm: mỗi dòng hàng ra 1 dòng, các cột tiền theo thuế suất sẽ trống');
+  } else if(!on && i>=0){ cols.splice(i,1); rpSetCols(cols); if(rpv.sel>=cols.length) rpv.sel=-1; }
+  rpRender();
+}
+// ---- danh sách chọn cột theo nhóm ----
+function rpPopOpen(gi,btn){
+  const el=rpv.el, pop=el.querySelector('.rp-pop'), t=rpv.t, g=(RP_GROUPS[t]||[])[gi]; if(!g) return;
+  if(!pop.hidden && pop.dataset.g===String(gi)){ rpPopClose(); return; }
+  const cols=rpCols(rpv.id,t), defPaths=(RP_DEFAULT[t]||[]).map(d=>d[2].toLowerCase());
+  pop.dataset.g=gi;
+  pop.innerHTML=`<div class="rp-pop-h"><b>${esc(g.g)}</b><button type="button" class="mini rp-pop-x">Đóng</button></div><div class="rp-pop-grid">`+g.items.map(it=>{
+    const on=rpFind(cols,t,it[0])>=0, isDef=defPaths.includes(it[0].toLowerCase());
+    return `<label class="rp-opt"><input type="checkbox" data-p="${esc(it[0])}" ${on?'checked':''}><span>${esc(it[1])}${isDef?' <i class="rp-defmark">mặc định</i>':''}</span></label>`; }).join('')+'</div>';
+  pop.hidden=false;
+  const r=btn.getBoundingClientRect(), w=Math.min(720,window.innerWidth-16);
+  pop.style.width=w+'px'; pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px'; pop.style.top=(r.bottom+6)+'px';
+  pop.style.maxHeight=(window.innerHeight-r.bottom-20)+'px';
+}
+function rpPopClose(){ if(rpv.el){ const p=rpv.el.querySelector('.rp-pop'); p.hidden=true; p.dataset.g=''; } }
+// ---- sửa tên tại ô ----
+function rpStartEdit(i,init){
+  rpCommitEdit(true);
+  const el=rpv.el, td=el.querySelector('.rp-alt[data-i="'+i+'"]'); if(!td) return;
+  const cols=rpCols(rpv.id,rpv.t), c=cols[i], inf=rpColInfo(rpv.t,c);
+  rpSelect(i);
+  const box=td.querySelector('.sh-cell'), bw=box.getBoundingClientRect().width;
+  box.style.width=box.style.minWidth=box.style.maxWidth=bw+'px';
+  td.classList.add('editing');
+  box.innerHTML='<input size="1" class="sh-editor" spellcheck="false" aria-label="Tên cột">';
+  const inp=box.firstChild; inp.placeholder=inf.defTitle;
+  inp.value=init!==undefined?init:(c.title&&c.title!==inf.defTitle?c.title:'');
+  inp.focus(); if(init===undefined) inp.select();
+  rpv.edit={i,inp};
+}
+function rpCommitEdit(save){
+  const ed=rpv.edit; if(!ed) return; rpv.edit=null;
+  if(save) rpSetTitle(ed.i,ed.inp.value); else rpRender();
+}
+function rpWire(el){
+  const sc=el.querySelector('.sh-scroll');
+  el.querySelector('.sh-done').addEventListener('click',()=>rpClose(true));
+  el.querySelector('.sh-exit').addEventListener('click',rpExit);
+  el.querySelector('.sh-seg').addEventListener('click',e=>{ const b=e.target.closest('button[data-t]'); if(!b) return; rpCommitEdit(true); rpPopClose(); rpv.t=b.dataset.t; rpv.sel=-1; rpRender(); });
+  el.querySelector('.sh-typesel').addEventListener('change',e=>{ rpCommitEdit(true); rpPopClose(); rpv.t=e.target.value; rpv.sel=-1; rpRender(); });
+  el.querySelector('.rp-reset').addEventListener('click',()=>{ if(!confirm('Đưa '+TYPE_NAMES[rpv.t].toLowerCase()+' về cột mặc định?')) return; reportState[rpv.id].types[rpv.t]=null; if(rpv.t==='GTGT') reportState[rpv.id].split=null; rpv.sel=-1; rpRender(); });
+  el.querySelector('.rp-split-cb').addEventListener('change',e=>{ reportState[rpv.id].split=e.target.checked?null:false; rpRender(); });
+  el.querySelector('.rp-groups').addEventListener('click',e=>{ const b=e.target.closest('.rp-gbtn'); if(b){ rpCommitEdit(true); rpPopOpen(+b.dataset.g,b); } });
+  const pop=el.querySelector('.rp-pop');
+  pop.addEventListener('change',e=>{ const cb=e.target.closest('input[data-p]'); if(cb){ rpToggle(cb.dataset.p,cb.checked); const g=pop.dataset.g; const b=el.querySelector('.rp-gbtn[data-g="'+g+'"]'); if(b){ pop.hidden=true; rpPopOpen(+g,b); } } });
+  pop.addEventListener('click',e=>{ if(e.target.closest('.rp-pop-x')) rpPopClose(); });
+  document.addEventListener('pointerdown',e=>{ if(!rpv.open||pop.hidden) return; if(e.target.closest('.rp-pop,.rp-gbtn')) return; rpPopClose(); },true);
+  // chọn, sửa, kéo
+  sc.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.sh-editor')) return;
+    const cell=e.target.closest('[data-i]'); rpCommitEdit(true);
+    if(!cell){ return; }
+    const i=+cell.dataset.i;
+    if(cell.classList.contains('rp-alt')){ e.preventDefault(); rpStartEdit(i); return; }
+    rpSelect(i); sc.focus({preventScroll:true});
+    if(e.button!==0 || !(cell.classList.contains('sh-letter')||cell.classList.contains('sh-th')||cell.classList.contains('sh-orig'))) return;
+    rpv.drag={i,x0:e.clientX,active:false,to:i};
+  });
+  window.addEventListener('pointermove',e=>{
+    const d=rpv.drag; if(!d) return;
+    if(!d.active){ if(Math.abs(e.clientX-d.x0)<6) return; d.active=true; el.querySelector('.sheet').classList.add('dragging'); }
+    const letters=[...el.querySelectorAll('.sh-letter')]; let to=letters.length, x=null;
+    for(let k=0;k<letters.length;k++){ const r=letters[k].getBoundingClientRect(); if(e.clientX<r.left+r.width/2){ to=k; x=r.left; break; } }
+    if(x===null && letters.length){ const r=letters[letters.length-1].getBoundingClientRect(); x=r.right; }
+    d.to=to;
+    const ind=el.querySelector('.sh-ind'), sr=sc.getBoundingClientRect();
+    ind.style.display='block'; ind.style.left=(x-sr.left+sc.scrollLeft)+'px'; ind.style.height=Math.max(sc.scrollHeight,sc.clientHeight)+'px';
+    if(e.clientX>sr.right-30) sc.scrollLeft+=12; else if(e.clientX<sr.left+90) sc.scrollLeft-=12;
+  });
+  window.addEventListener('pointerup',()=>{
+    const d=rpv.drag; if(!d) return; rpv.drag=null;
+    el.querySelector('.sh-ind').style.display='none'; el.querySelector('.sheet').classList.remove('dragging');
+    if(d.active){ const to=d.to>d.i?d.to-1:d.to; if(to!==d.i) rpMove(d.i,to); }
+  });
+  sc.addEventListener('keydown',e=>{
+    if(e.target.closest('.sh-editor')){
+      if(e.key==='Enter'||e.key==='Tab'){ e.preventDefault(); const i=rpv.edit.i; rpCommitEdit(true); const n=i+(e.shiftKey?-1:1); if(e.key==='Tab' && n>=0 && n<rpCols(rpv.id,rpv.t).length) rpStartEdit(n); else sc.focus({preventScroll:true}); }
+      else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); rpCommitEdit(false); sc.focus({preventScroll:true}); }
+      return;
+    }
+    if(e.target!==sc) return;
+    const n=rpCols(rpv.id,rpv.t).length, i=rpv.sel;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); const dx=e.key==='ArrowLeft'?-1:1; if(e.altKey&&i>=0) rpMove(i,i+dx); else if(n) rpSelect(Math.max(0,Math.min(n-1,i<0?0:i+dx))); }
+    else if(i>=0 && (e.key==='Enter'||e.key==='F2')){ e.preventDefault(); rpStartEdit(i); }
+    else if(i>=0 && e.key==='Delete'){ e.preventDefault(); rpRemove(i); }
+    else if(i>=0 && e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); rpStartEdit(i,e.key); }
+  });
+  sc.addEventListener('focusout',e=>{ if(rpv.edit && e.target===rpv.edit.inp) rpCommitEdit(true); });
+  // sidebar
+  const ti=el.querySelector('.rp-title-in');
+  ti.addEventListener('change',()=>{ if(rpv.sel>=0) rpSetTitle(rpv.sel,ti.value); });
+  ti.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ti.blur(); } });
+  el.querySelector('.in-pos').addEventListener('click',e=>{ const b=e.target.closest('button[data-act]'); if(!b||b.disabled||rpv.sel<0) return; const n=rpCols(rpv.id,rpv.t).length, a=b.dataset.act, i=rpv.sel; rpMove(i,a==='first'?0:a==='left'?i-1:a==='right'?i+1:n-1); });
+  el.querySelector('.rp-del').addEventListener('click',()=>{ if(rpv.sel>=0) rpRemove(rpv.sel); });
+  el.querySelector('.in-close').addEventListener('click',()=>{ rpSelect(-1); });
+  document.addEventListener('keydown',e=>{
+    if(!rpv.open || e.key!=='Escape') return;
+    if(e.target.closest && e.target.closest('.sh-editor')) return;
+    if(!el.querySelector('.rp-pop').hidden){ rpPopClose(); return; }
+    if(rpv.sel>=0){ rpSelect(-1); return; }
+    rpExit();
+  });
+  window.addEventListener('resize',()=>{ if(rpv.open) rpRender(); });
+}
+function rpNameInput(id,v){ if(!reportState[id]) initReportState(id,{}); reportState[id].name=v; formToJson(); }
 
 // khởi tạo: khôi phục từ localStorage nếu có, không thì 1 kết nối mẫu
 const savedJson = loadFromStorage();
