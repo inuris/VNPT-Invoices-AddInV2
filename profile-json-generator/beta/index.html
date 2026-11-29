@@ -140,9 +140,6 @@
   .rp-ov .rp-gbtn{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #d6d9e0;box-shadow:none;min-height:32px;padding:5px 12px;font-weight:600}
   .rp-ov .rp-gbtn:hover{transform:none;box-shadow:none;border-color:var(--accent)}
   .rp-gn{background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;line-height:16px}
-  .rp-split{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin:0;color:var(--text)}
-  .rp-split[hidden]{display:none}
-  .rp-split input{width:auto;margin:0}
   .rp-pop{position:fixed;z-index:60;background:#fff;border:1px solid #d6d9e0;border-radius:12px;box-shadow:0 14px 34px -12px rgba(16,16,24,.35);overflow:auto;padding:10px 14px 14px}
   .rp-pop[hidden]{display:none}
   .rp-pop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}
@@ -334,7 +331,10 @@
     .sh-main.insp-open .sh-left{padding-right:0;padding-bottom:52%}
     .sh-foot{padding:6px 10px;position:relative;z-index:25}
     .sh-pastehint{display:none}
-    .sh-insp{bottom:38px}
+    .sh-insp{bottom:0}
+    .sh-foot{display:none}
+    .sh-foot:has(.sh-notice:not(:empty)){display:flex;position:absolute;left:0;right:0;bottom:0;z-index:30}
+    .sh-foot:has(.sh-notice:not(:empty)) > :not(.sh-notice){display:none}
     .sh-legend{display:none;width:100%}
     .sh-legend.open{display:flex;position:absolute;left:10px;bottom:100%;width:auto;padding:8px 12px;background:#fff;border:1px solid var(--sh-line);border-radius:10px;box-shadow:0 6px 18px -8px rgba(16,16,24,.35)}
   }
@@ -2552,7 +2552,7 @@ function rpFmt(v,dt){
 }
 // Dựng các dòng xem trước giống add-in: tách theo thuế suất (GTGT), theo dòng hàng nếu có cột sản phẩm, còn lại mỗi chứng từ 1 dòng.
 function rpPreviewRows(t,cols,st){
-  const inv=RP_SAMPLE[t]||[], lines=rpHasLines(cols), split=t==='GTGT' && !lines && st.split!==false, rows=[];
+  const inv=RP_SAMPLE[t]||[], lines=rpHasLines(cols), split=t==='GTGT' && rpSplit(cols), rows=[];
   inv.forEach((d,n)=>{
     const ls=lines?(d.p||[]):[], rates=split?(d.rates&&d.rates.length?d.rates:[{rate:d.f.VAT_Rate||'',gross:d.f.Total||0,vat:d.f.VAT_Amount||0}]):null;
     const count=rates?rates.length:(ls.length||1);
@@ -2596,7 +2596,6 @@ function initReportState(id,data){
   if(idx>=0){
     const tp=tpls[idx];
     st.name=String(tp.name||'');
-    if(typeof tp.splitByTaxRate==='boolean') st.split=tp.splitByTaxRate;
     ['startRow','header','activeSheet'].forEach(k=>{ if(st.keep[k]===undefined && tp[k]!==undefined) st.keep[k]=tp[k]; });
     for(const tt of (tp.types||[])){
       const t=String((tt&&tt.type)||'').toUpperCase(); if(!st.types.hasOwnProperty(t) || !Array.isArray(tt.columns) || !tt.columns.length) continue;
@@ -2625,6 +2624,9 @@ function rpIsDefault(t,cols){
   const d=RP_DEFAULT[t]||[]; if(cols.length!==d.length) return false;
   return cols.every((c,i)=>c.src==='h' && c.key.toLowerCase()===d[i][0].toLowerCase() && (!c.title || c.title===d[i][1]) && !c.dataType);
 }
+const RP_RATE_PATHS=['#rate','#rategross','#ratevat','#ratetotal'];
+function rpHasRate(t,cols){ return cols.some(c=>{ const p=c.src==='h'?((rpDef(t,c.key)||[])[2]||''):c.src==='p'?c.key:''; return RP_RATE_PATHS.includes(p.toLowerCase()); }); }
+function rpSplit(cols){ return rpHasRate('GTGT',cols) && !rpHasLines(cols); }
 function rpHasLines(cols){ return cols.some(c=>c.src==='p' && (c.key.toLowerCase().startsWith(RP_LINE_PREFIX) || c.key==='#line')); }
 // Số thay đổi so với mặc định: cột thêm + cột bỏ + cột đổi tên (+1 nếu chỉ đổi thứ tự).
 function rpEditCount(id,t){
@@ -2650,12 +2652,12 @@ function collectReport(id){
       return o;
     })});
   }
-  let split=st.split;
-  const g=st.types.GTGT; if(g && rpHasLines(g)) split=false;
+  // Tách dòng theo thuế suất tự động: chỉ khi mẫu GTGT có cột tiền theo thuế suất và không có cột sản phẩm.
+  const g=st.types.GTGT, split=!(g && types.some(x=>x.type==='GTGT') && !rpSplit(g));
   const others=st.keep.others||[];
-  if(types.length || split===false){
+  if(types.length){
     const name=(st.name||'').trim()||'Báo cáo mở rộng';
-    const mine={name}; if(split===false) mine.splitByTaxRate=false; mine.types=types;
+    const mine={name}; if(!split) mine.splitByTaxRate=false; mine.types=types;
     const tpls=others.slice(); tpls.splice(Math.min(st.keep.otherIdx||0,tpls.length),0,mine);
     out.template=name;
     if(st.keep.excluded!==undefined) out.excluded=st.keep.excluded;
@@ -2697,7 +2699,6 @@ function rpEnsure(){
       <button class="primary mini sh-done" type="button">Lưu</button>
     </div>
     <div class="sh-bar2 rp-bar"><div class="rp-groups"></div><span class="spacer"></span>
-      <label class="rp-split"><input type="checkbox" class="rp-split-cb"> Tách dòng theo thuế suất</label>
       <button class="mini rp-reset" type="button">Khôi phục mặc định</button></div>
     <div class="sh-main">
       <div class="sh-left">
@@ -2762,10 +2763,6 @@ function rpRender(){
   el.querySelector('.rp-groups').innerHTML=(RP_GROUPS[t]||[]).map((g,gi)=>{
     const n=g.items.filter(it=>rpFind(cols,t,it[0])>=0).length;
     return `<button type="button" class="mini rp-gbtn" data-g="${gi}" aria-haspopup="true">${esc(g.g)}${n?` <span class="rp-gn">${n}</span>`:''} <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`; }).join('');
-  const lines=t==='GTGT' && rpHasLines(cols);
-  const sp=el.querySelector('.rp-split'); sp.hidden=t!=='GTGT';
-  const cb=el.querySelector('.rp-split-cb'); cb.checked=lines?false:st.split!==false; cb.disabled=lines;
-  sp.title=lines?'Có cột sản phẩm: mỗi dòng hàng 1 dòng, không tách theo thuế suất':'Hóa đơn nhiều thuế suất ra nhiều dòng';
   el.querySelector('.rp-reset').disabled=!custom;
   // bảng
   const sel=rpv.sel>=0&&rpv.sel<cols.length?rpv.sel:-1; rpv.sel=sel;
@@ -2882,8 +2879,7 @@ function rpWire(el){
   el.querySelector('.sh-exit').addEventListener('click',rpExit);
   el.querySelector('.sh-seg').addEventListener('click',e=>{ const b=e.target.closest('button[data-t]'); if(!b) return; rpCommitEdit(true); rpPopClose(); rpv.t=b.dataset.t; rpv.sel=-1; rpRender(); });
   el.querySelector('.sh-typesel').addEventListener('change',e=>{ rpCommitEdit(true); rpPopClose(); rpv.t=e.target.value; rpv.sel=-1; rpRender(); });
-  el.querySelector('.rp-reset').addEventListener('click',()=>{ if(!confirm('Đưa '+TYPE_NAMES[rpv.t].toLowerCase()+' về cột mặc định?')) return; reportState[rpv.id].types[rpv.t]=null; if(rpv.t==='GTGT') reportState[rpv.id].split=null; rpv.sel=-1; rpRender(); });
-  el.querySelector('.rp-split-cb').addEventListener('change',e=>{ reportState[rpv.id].split=e.target.checked?null:false; rpRender(); if(!e.target.checked) rpNotice('Mỗi hóa đơn 1 dòng, các cột tiền theo thuế suất để trống. Dùng cột tổng tiền trong nhóm Thông tin hóa đơn.'); });
+  el.querySelector('.rp-reset').addEventListener('click',()=>{ if(!confirm('Đưa '+TYPE_NAMES[rpv.t].toLowerCase()+' về cột mặc định?')) return; reportState[rpv.id].types[rpv.t]=null; rpv.sel=-1; rpRender(); });
   el.querySelector('.rp-groups').addEventListener('click',e=>{ const b=e.target.closest('.rp-gbtn'); if(b){ rpCommitEdit(true); rpPopOpen(+b.dataset.g,b); } });
   const pop=el.querySelector('.rp-pop');
   pop.addEventListener('change',e=>{ const cb=e.target.closest('input[data-p]'); if(cb){ rpToggle(cb.dataset.p,cb.checked); const g=pop.dataset.g; const b=el.querySelector('.rp-gbtn[data-g="'+g+'"]'); if(b){ pop.hidden=true; rpPopOpen(+g,b); } } });
