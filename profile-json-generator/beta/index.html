@@ -163,12 +163,8 @@
   .sh-bar2 select{width:auto;max-width:130px;padding:6px 8px;min-height:0}
   .sh-main{flex:1;display:flex;min-height:0;position:relative}
   .sh-left{flex:1;min-width:0;display:flex;flex-direction:column}
-  .sh-fxbar{display:flex;align-items:center;gap:8px;padding:6px 16px;border-bottom:1px solid var(--sh-line)}
-  .sh-namebox{flex:none;width:170px;padding:6px 8px;min-height:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--card-alt);color:var(--muted)}
-  .sh-fxl{flex:none;font-style:italic;font-weight:700;color:var(--muted);font-family:Georgia,serif}
-  .sh-fxin{flex:1;min-width:0;padding:6px 8px;min-height:0;font-size:13px}
-  .sh-fxin.is-fx,.in-alt.is-fx{font-family:ui-monospace,Menlo,Consolas,monospace}
-  .sh-fxin.bad,.in-alt.bad{border-color:var(--danger-text) !important}
+  .in-dv.is-fx,.in-alt.is-fx{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .in-dv.bad,.in-alt.bad{border-color:var(--danger-text) !important}
   .sh-scroll{position:relative;flex:1;min-height:0;overflow:auto;outline:none;background:#fff;-webkit-overflow-scrolling:touch}
   .sh-scroll:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
   .sh-table{border-collapse:separate;border-spacing:0;font-size:12.5px;table-layout:auto}
@@ -189,8 +185,14 @@
   .sh-orig .ph{color:#9aa0ad;font-family:ui-monospace,Menlo,Consolas,monospace}
   .sh-orig.is-ext .sh-cell{padding-right:24px}
   .sh-alt,.sh-val{cursor:text}
-  .sh-alt.hasfx{background:var(--sh-fx)}
-  .sh-alt.bad{box-shadow:inset 0 0 0 2px var(--danger-text)}
+  .sh-val.hasfx{background:var(--sh-fx)}
+  .sh-val.bad{box-shadow:inset 0 0 0 2px var(--danger-text)}
+  .sh-alt.nofx .sh-cell{color:#9aa0ad;font-size:11.5px;font-style:italic}
+  .sh-alt.nofx{background:#f3f4f7 !important;cursor:not-allowed}
+  .in-hint{margin-top:4px;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .in-extra{margin-top:6px;font-size:11.5px;color:var(--muted)}
+  .in-extra .mini{margin:0 0 0 6px;padding:1px 8px}
+  .in-alt:disabled{background:#f3f4f7;cursor:not-allowed}
   .sh-alt.dup{box-shadow:inset 0 0 0 2px var(--sh-dup)}
   .sh-demo .sh-cell{color:#2b2f3a}
   .sh-x{position:absolute;right:3px;top:3px;width:18px;height:18px;min-height:0;padding:2px;border-radius:5px;background:#fff;border:1px solid var(--sh-line);box-shadow:none;color:var(--danger-text);display:flex;align-items:center;justify-content:center;opacity:0;cursor:pointer}
@@ -292,7 +294,6 @@
     .sh-search.open{display:block}
     .sh-bar2{display:none;padding:8px 10px}
     .sh-bar2.open{display:flex}
-    .sh-fxbar{display:none}
     .sh-cell{min-width:110px}
     .sh-insp{top:auto;left:0;right:0;width:auto;height:52%;border-left:0;border-top:1px solid var(--sh-line);border-radius:16px 16px 0 0;transform:translateY(105%);box-shadow:0 -14px 30px -14px rgba(16,16,24,.35)}
     .sh-insp.open{transform:none}
@@ -1543,11 +1544,6 @@ function shEnsureOverlay(){
     </div>
     <div class="sh-main">
       <div class="sh-left">
-        <div class="sh-fxbar">
-          <input class="sh-namebox" readonly tabindex="-1" aria-label="Tên mặc định của cột đang chọn" placeholder="Chọn cột">
-          <span class="sh-fxl" aria-hidden="true">fx</span>
-          <input class="sh-fxin alt-in" spellcheck="false" disabled aria-label="Tên thay thế hoặc công thức của cột đang chọn" placeholder="Chọn một cột để đổi tên">
-        </div>
         <div class="sh-scroll" tabindex="0" aria-label="Bảng cột"><div class="sh-tablewrap"></div><div class="sh-ind"></div></div>
         <div class="sh-foot">
           <button class="mini sh-legbtn" type="button" aria-label="Chú thích màu">?</button>
@@ -1567,8 +1563,8 @@ function shEnsureOverlay(){
         <div class="in-empty"><div>Bấm 1 cột để xem và sửa</div><div>Kéo chữ cột để đổi vị trí</div><div>Chuột phải để xem thêm thao tác</div></div>
         <div class="in-body" hidden>
           <div class="in-sec" data-sec="orig"><div class="in-def-name"></div><div class="in-badges"></div><div class="in-note"></div></div>
-          <div class="in-sec" data-sec="alt"><label for="in-alt">Tên thay thế</label><input id="in-alt" class="in-alt alt-in" data-kind="alt" spellcheck="false" placeholder="Trống = tên mặc định" title="Điền tên cột thay thế. Để trống = dùng tên mặc định. Gõ = để nhập công thức."><button class="mini in-alt-reset" type="button">Về mặc định</button></div>
-          <div class="in-sec" data-sec="dv"><label for="in-dv">Giá trị</label><input id="in-dv" class="in-dv" data-kind="dv" spellcheck="false" placeholder="VD: VND" title="Giá trị mặc định khi ô trong file để trống"></div>
+          <div class="in-sec" data-sec="alt"><label for="in-alt">Tên thay thế</label><input id="in-alt" class="in-alt" data-kind="alt" spellcheck="false" placeholder="Trống = tên mặc định" title="Điền tên cột thay thế. Để trống = dùng tên mặc định."><div class="in-hint in-alt-hint" hidden>Cột tính bằng công thức, file không cần có cột này.</div><button class="mini in-alt-reset" type="button">Về mặc định</button></div>
+          <div class="in-sec" data-sec="dv"><label for="in-dv">Giá trị</label><input id="in-dv" class="in-dv alt-in" data-kind="dv" spellcheck="false" placeholder="VD: VND hoặc =KyHieu&amp;&quot;-&quot;&amp;SoHoaDon" title="Chữ: điền khi ô trống. Bắt đầu bằng =: công thức, ghi đè mọi dòng."><div class="in-hint">Chữ: điền khi ô trống. Bắt đầu bằng =: công thức, ghi đè mọi dòng.</div><div class="in-extra" hidden></div></div>
           <div class="in-sec"><label>Vị trí</label>
             <div class="in-pos">
               <button class="mini" type="button" data-act="first" title="Về đầu" aria-label="Về đầu">${SV('<polyline points="14 6 8 12 14 18"/><line x1="5" y1="5" x2="5" y2="19"/>')}</button>
@@ -1680,11 +1676,14 @@ function renderEditor(id){
   });
   h+='</tr><tr role="row" class="sh-r-alt"><th class="sh-rn sh-lbl" role="rowheader">Đổi tên</th>';
   vis.forEach(c=>{
-    const inner=c.fx?'<i class="sh-fxi">fx</i><span class="sh-fxtxt">'+esc(c.alt)+'</span>':(c.ext?'':esc(c.alt));
-    h+=`<td class="sh-alt${c.fx?' hasfx':''}${c.fx&&c.fxErr?' bad':''}${c.dup?' dup':''}${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${inner}</div></td>`;
+    const inner=c.fx?'Tính bằng công thức':(c.ext?'':esc(c.alt));
+    h+=`<td class="sh-alt${c.fx?' nofx':''}${c.dup?' dup':''}${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${inner}</div></td>`;
   });
   h+='</tr><tr role="row" class="sh-r-val"><th class="sh-rn sh-lbl" role="rowheader">Giá trị</th>';
-  vis.forEach(c=>{ h+=`<td class="sh-val${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${esc(c.defVal)}</div></td>`; });
+  vis.forEach(c=>{
+    const inner=c.fx?'<i class="sh-fxi">fx</i><span class="sh-fxtxt">'+esc(c.alt)+'</span>':esc(c.defVal);
+    h+=`<td class="sh-val${c.fx?' hasfx':''}${c.fx&&c.fxErr?' bad':''}${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${inner}</div></td>`;
+  });
   h+='</tr>';
   // phần xem trước (giống file mẫu Tạo mẫu)
   const blank=(rn,cls,title)=>{ let r=`<tr role="row"><th class="sh-rn" role="rowheader">${rn}</th>`; vis.forEach(c=>{ r+=`<td class="${cls}${cs(c)}" role="gridcell" data-i="${c.i}" ${title?`title="${esc(title)}"`:''}><div class="sh-cell"></div></td>`; }); return r+'</tr>'; };
@@ -1717,17 +1716,7 @@ function renderEditor(id){
   sh.querySelector('.sh-foot-sum').textContent=shStatParts(shTypeStats(id,m.type));
   shRefreshFields(id,false);
 }
-function shRefreshFields(id,force){ shUpdateFxbar(id,force); shUpdateInsp(id,force); }
-function shUpdateFxbar(id,force){
-  const sh=shSheet(id); if(!sh) return;
-  const fx=sh.querySelector('.sh-fxin'), nb=sh.querySelector('.sh-namebox'), st=shSt(id);
-  if(!force && document.activeElement===fx) return;
-  const m=shModel(id), c=st.sel?m.cols.find(x=>x.h===st.sel):null;
-  if(!c){ fx.value=''; fx.disabled=true; fx.dataset.h=''; fx.dataset.orig=''; nb.value=''; fx.classList.remove('is-fx','bad'); return; }
-  fx.disabled=false; fx.value=c.alt; fx.dataset.h=c.h; fx.dataset.orig=c.alt; fx.dataset.t=m.type; nb.value=c.def;
-  fx.placeholder=(c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Trống = tên mặc định';
-  fx.classList.toggle('is-fx',c.fx); fx.classList.toggle('bad',c.fx&&!!c.fxErr);
-}
+function shRefreshFields(id,force){ shUpdateInsp(id,force); }
 function shUpdateInsp(id,force){
   const sh=shSheet(id); if(!sh) return;
   const ins=sh.querySelector('.sh-insp'), st=shSt(id), m=shModel(id), c=st.sel?m.cols.find(x=>x.h===st.sel):null;
@@ -1742,11 +1731,15 @@ function shUpdateInsp(id,force){
   ins.querySelector('.in-badges').innerHTML=(c.req?'<span class="in-badge req">Bắt buộc</span>':'')+(c.ext?'<span class="in-badge ex">Cột mở rộng</span>':'');
   const nt=ins.querySelector('.in-note'); nt.textContent=c.ext?'':c.note; nt.hidden=c.ext||!c.note;
   const setf=(el,v)=>{ el.dataset.h=c.h; el.dataset.t=m.type; if(force||document.activeElement!==el){ el.value=v; el.dataset.orig=v; } };
-  const alt=ins.querySelector('.in-alt'); setf(alt,c.alt);
-  alt.placeholder=(c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Trống = tên mặc định';
-  alt.classList.toggle('is-fx',isFormula(alt.value)); alt.classList.toggle('bad',isFormula(alt.value)&&!!formulaError(alt.value));
-  ins.querySelector('.in-alt-reset').hidden=!c.alt;
-  setf(ins.querySelector('.in-dv'),c.defVal);
+  const alt=ins.querySelector('.in-alt'); setf(alt,c.fx?'':c.alt);
+  alt.disabled=c.fx; alt.title=c.fx?'':'Điền tên cột thay thế. Để trống = dùng tên mặc định.';
+  alt.placeholder=c.fx?'Tính bằng công thức':((c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Trống = tên mặc định');
+  ins.querySelector('.in-alt-hint').hidden=!c.fx;
+  ins.querySelector('.in-alt-reset').hidden=c.fx||!c.alt;
+  const dv=ins.querySelector('.in-dv'); setf(dv,c.fx?c.alt:c.defVal);
+  dv.classList.toggle('is-fx',isFormula(dv.value)); dv.classList.toggle('bad',isFormula(dv.value)&&!!formulaError(dv.value));
+  const ex2=ins.querySelector('.in-extra'); ex2.hidden=!(c.fx&&c.defVal);
+  if(c.fx&&c.defVal){ ex2.innerHTML='Có thêm giá trị khi trống: <b></b><button class="mini in-def-drop" type="button">Bỏ</button>'; ex2.querySelector('b').textContent=c.defVal; }
   const n=m.cols.length;
   const dis=(a,v)=>{ ins.querySelector('.in-pos [data-act="'+a+'"]').disabled=v; };
   dis('first',c.i===0); dis('left',c.i===0); dis('right',c.i===n-1); dis('last',c.i===n-1);
@@ -1795,6 +1788,38 @@ function shCommit(id,h,value){
   const inp=li.querySelector('.s-alt');
   if(inp.value.trim()!==v){ inp.value=v; altChanged(inp); formToJson(); }
   if(st.sel===h) st.sel=li.dataset.header; // cột mở rộng đổi tên thì header đổi theo
+  renderSheet(id);
+}
+// Tên thay thế (chỉ nhận tên). Trả về false nếu bị từ chối.
+function shSetName(id,h,value){
+  const m=shModel(id), c=m.cols.find(x=>x.h===h); if(!c) return false;
+  const v=String(value).trim();
+  if(isFormula(v)){ shNotice('Nhập công thức ở ô Giá trị'); return false; }
+  if(c.fx){ if(v!=='') shNotice(c.ext?'Xóa công thức ở ô Giá trị trước khi đặt tên':'Cột tính bằng công thức, file không cần có cột này.'); return false; }
+  shCommit(id,h,value); return true;
+}
+// Ô Giá trị: chữ = giá trị khi trống (.defs); bắt đầu bằng = là công thức (.s-alt, như bản chính).
+function shSetValue(id,h,value){
+  const conn=document.getElementById(id), st=shSt(id), m=shModel(id), c=m.cols.find(x=>x.h===h); if(!c) return;
+  const li=[...conn.querySelectorAll('.co-list .co-item')].find(x=>x.dataset.header===h); if(!li) return;
+  const v=String(value).trim(), inp=li.querySelector('.s-alt');
+  if(v===(c.fx?c.alt:c.defVal)){ renderSheet(id); return; }
+  if(isFormula(v)){
+    if(c.alt && !c.fx && !confirm('Cột này đang đổi tên thành "'+c.alt+'". Dùng công thức sẽ bỏ tên thay thế. Tiếp tục?')){ renderSheet(id); return; }
+    const row=[...conn.querySelectorAll('.defs .row.map')].find(r=>val(r,'.m-a').toLowerCase()===c.def.toLowerCase());
+    if(row) row.remove();
+    inp.value=v; altChanged(inp);
+    syncMappingFromDom(id); formToJson();
+    if(st.sel===h) st.sel=li.dataset.header;
+    renderSheet(id); return;
+  }
+  if(c.fx){ inp.value=''; altChanged(inp); if(st.sel===h) st.sel=li.dataset.header; }
+  shSetDefault(id,li.dataset.header,v);
+}
+function shDropDefault(id,h){
+  const conn=document.getElementById(id), m=shModel(id), c=m.cols.find(x=>x.h===h); if(!c) return;
+  const row=[...conn.querySelectorAll('.defs .row.map')].find(r=>val(r,'.m-a').toLowerCase()===c.def.toLowerCase());
+  if(row){ row.remove(); syncMappingFromDom(id); formToJson(); }
   renderSheet(id);
 }
 // Giá trị khi trống của cột (khóa = tên mặc định) -> dòng trong .defs. Trống = xóa dòng.
@@ -1883,27 +1908,33 @@ function shStartEdit(id,h,init,kind){
   shFlush(id);
   const sh=shSheet(id), st=shSt(id), m=shModel(id), c=m.cols.find(x=>x.h===h); if(!sh||!c) return;
   if(kind==='orig' && !c.ext) kind='name';
+  if(kind==='name' && (c.fx||c.ext)){
+    shNotice(c.fx?'Cột tính bằng công thức, file không cần có cột này.':'Cột mở rộng: gõ tên ở dòng Cột gốc');
+    if(init!==undefined && isFormula(init)) shStartEdit(id,h,init,'def');
+    return;
+  }
+  if(kind==='orig' && c.fx){ shNotice('Xóa công thức ở ô Giá trị trước khi đặt tên'); return; }
   st.sel=h;
   renderSheet(id);
   shSelect(id,h);
   const cell=shCell(id,h,SH_KIND_CELL[kind]); if(!cell) return;
   const box=cell.querySelector('.sh-cell');
-  const orig=kind==='def'?c.defVal:(c.ext?(c.fx?(kind==='name'?c.alt:''):(kind==='orig'?c.alt:'')):c.alt);
+  const orig=kind==='def'?(c.fx?c.alt:c.defVal):c.alt;
   st.edit={h, orig, t:m.type, kind};
   cell.classList.add('editing');
-  box.innerHTML='<input class="sh-editor'+(kind==='def'?'':' alt-in')+'" spellcheck="false" aria-label="'+(kind==='def'?'Giá trị của cột ':'Sửa tên cột ')+esc(c.def)+'">';
+  box.innerHTML='<input class="sh-editor'+(kind==='def'?' alt-in':'')+'" spellcheck="false" aria-label="'+(kind==='def'?'Giá trị của cột ':'Sửa tên cột ')+esc(c.def)+'">';
   const inp=box.firstChild;
-  inp.placeholder=kind==='def'?'Giá trị':(kind==='orig'?'Tên cột: '+c.slot:((c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Tên mặc định: '+c.def));
+  inp.placeholder=kind==='def'?'VD: VND hoặc =Cột1&Cột2':(kind==='orig'?'Tên cột: '+c.slot:((c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Tên mặc định: '+c.def));
   inp.value=init===undefined?orig:init;
   inp.focus();
   if(init===undefined) inp.select(); else inp.setSelectionRange(inp.value.length,inp.value.length);
-  if(kind!=='def'){ shEditorState(id,inp); updateFxTip(inp); }
+  shEditorState(id,inp); if(kind==='def') updateFxTip(inp);
 }
 function shEditorState(id,inp){
-  const st=shSt(id), ed=st.edit; if(!ed||ed.kind==='def') return;
+  const st=shSt(id), ed=st.edit; if(!ed) return;
   const v=inp.value.trim(), fx=isFormula(v);
   inp.classList.toggle('is-fx',fx); inp.classList.toggle('bad',fx&&!!formulaError(v));
-  const fxb=ov.el.querySelector('.sh-fxin'); if(ed.kind==='name' && fxb){ fxb.value=inp.value; fxb.classList.toggle('is-fx',fx); fxb.classList.toggle('bad',fx&&!!formulaError(v)); }
+  if(ed.kind==='def'){ inp.classList.remove('dup'); inp.title=''; return; }
   const m=shModel(id), me=m.cols.find(x=>x.h===ed.h);
   const name=(!fx&&v)?v:(me?me.def:'');
   const other=m.cols.filter(x=>x.h!==ed.h && x.shown.toLowerCase()===name.toLowerCase());
@@ -1912,18 +1943,8 @@ function shEditorState(id,inp){
   inp.title=dup?'Trùng tên với cột '+other.map(x=>colLetter(x.i)).join(', '):'';
 }
 function shApplyEdit(id,ed,value){
-  if(ed.kind==='def'){ shSetDefault(id,ed.h,value); return; }
-  const m=shModel(id), c=m.cols.find(x=>x.h===ed.h), v=String(value).trim();
-  if(c && c.ext){
-    if(ed.kind==='name'){
-      if(isFormula(v)) shCommit(id,ed.h,v);
-      else if(v===''){ if(c.fx) shCommit(id,ed.h,''); else renderSheet(id); }
-      else { shNotice('Cột mở rộng: gõ tên ở dòng Cột gốc, dòng Đổi tên chỉ nhận công thức'); renderSheet(id); }
-      return;
-    }
-    if(v==='' && c.fx){ renderSheet(id); return; }
-  }
-  shCommit(id,ed.h,value);
+  if(ed.kind==='def'){ shSetValue(id,ed.h,value); return; }
+  if(!shSetName(id,ed.h,value)) renderSheet(id);
 }
 // Kết thúc sửa: save=true thì ghi, false thì hủy. move: sang cột kế (Enter/Tab) và nhập tiếp ô cùng dòng.
 function shEndEdit(id,save,move){
@@ -1931,7 +1952,7 @@ function shEndEdit(id,save,move){
   const sh=shSheet(id), inp=sh.querySelector('.sh-editor'), value=inp?inp.value:ed.orig;
   st.edit=null;
   const m=shModel(id), vis=m.cols; let i=vis.findIndex(c=>c.h===ed.h), nextH=null;
-  if(move && i>=0){ for(let j=i+move;j>=0&&j<vis.length;j+=move){ if(ed.kind!=='orig'||vis[j].ext){ nextH=vis[j].h; break; } } }
+  if(move && i>=0){ for(let j=i+move;j>=0&&j<vis.length;j+=move){ const cj=vis[j]; if(ed.kind==='orig'?cj.ext:ed.kind==='name'?(!cj.ext&&!cj.fx):true){ nextH=cj.h; break; } } }
   if(save) shApplyEdit(id,ed,value); else renderSheet(id);
   if(nextH){ shStartEdit(id,nextH,undefined,ed.kind); return; }
   sh.querySelector('.sh-scroll').focus({preventScroll:true});
@@ -1940,13 +1961,13 @@ function shEndEdit(id,save,move){
 function shFlush(id){
   const sh=shSheet(id), st=shSt(id); if(!sh) return;
   if(st.edit){ const ed=st.edit, inp=sh.querySelector('.sh-editor'); st.edit=null; shApplyEdit(id,ed,inp?inp.value:ed.orig); }
-  sh.querySelectorAll('.sh-fxin,.in-alt,.in-dv,.in-note-in').forEach(el=>shFieldCommit(id,el));
+  sh.querySelectorAll('.in-alt,.in-dv,.in-note-in').forEach(el=>shFieldCommit(id,el));
 }
 function shFieldCommit(id,el){
   if(el.disabled||!el.dataset.h||el.dataset.t!==shType(id)||el.value.trim()===(el.dataset.orig||'')) return;
   const k=el.dataset.kind||'alt';
-  if(k==='alt') shCommit(id,el.dataset.h,el.value);
-  else if(k==='dv') shSetDefault(id,el.dataset.h,el.value);
+  if(k==='alt'){ if(!shSetName(id,el.dataset.h,el.value)){ el.value=el.dataset.orig||''; renderSheet(id); } }
+  else if(k==='dv') shSetValue(id,el.dataset.h,el.value);
   else if(k==='note') shSetExtField(id,el.dataset.h,'.e-note',el.value.trim());
 }
 
@@ -1962,11 +1983,11 @@ function shShowTip(id,cell){
     if(c.ext){ li.push('<li>Cột mở rộng, thẻ <code>'+esc(c.slot)+'</code></li><li>Bấm để gõ tên cột bất kỳ</li>'); if(c.note) li.push('<li class="mut">'+esc(c.note)+'</li>'); }
     else { if(c.req) li.push('<li>Bắt buộc</li>'); li.push('<li class="mut">'+esc(c.note||c.def)+'</li>'); }
   } else if(cell.classList.contains('sh-alt')){
-    li.push(c.ext?'<li>Cột mở rộng: gõ tên ở dòng Cột gốc, dòng này chỉ nhận công thức</li>':'<li>Điền tên cột thay thế</li>');
-    if(c.fx && c.fxErr) li.push('<li class="err">'+esc(c.fxErr)+'</li>');
+    li.push(c.fx?'<li>Cột tính bằng công thức, file không cần có cột này.</li>':c.ext?'<li>Cột mở rộng: gõ tên ở dòng Cột gốc</li>':'<li>Điền tên cột thay thế</li>');
     if(c.dup) li.push('<li class="err">Trùng tên với cột '+esc(c.dup)+'</li>');
   } else if(cell.classList.contains('sh-val')){
-    li.push('<li>Giá trị mặc định khi ô trống</li>');
+    li.push('<li>'+(c.fx?'Công thức, ghi đè mọi dòng':'Giá trị mặc định khi ô trống, hoặc =công thức')+'</li>');
+    if(c.fx && c.fxErr) li.push('<li class="err">'+esc(c.fxErr)+'</li>');
   } else {
     li.push('<li>'+(c.ext?'Thẻ: ':'Mặc định: ')+'<code>'+esc(c.def)+'</code></li>');
     if(c.fx) li.push('<li>Công thức: <code>'+esc(c.alt)+'</code></li>'); else if(c.alt) li.push('<li>Đổi tên thành <code>'+esc(c.alt)+'</code></li>');
@@ -2035,8 +2056,9 @@ function shMenuItems(id,h,sub){
     return items;
   }
   items.push({label:'Đổi tên', act:()=>shStartEdit(id,h,undefined,c.ext?'orig':'name')});
-  items.push({label:'Nhập công thức', act:()=>shStartEdit(id,h,c.fx?c.alt:'=',c.ext?'orig':'name')});
-  if(c.alt) items.push({label:'Khôi phục tên mặc định', act:()=>shCommit(id,h,'')});
+  items.push({label:'Nhập công thức', act:()=>shStartEdit(id,h,c.fx?c.alt:'=','def')});
+  if(c.alt&&!c.fx) items.push({label:'Khôi phục tên mặc định', act:()=>shCommit(id,h,'')});
+  if(c.fx) items.push({label:'Xóa công thức', act:()=>shSetValue(id,h,'')});
   if(c.i>0) items.push({label:'Đưa về đầu', act:()=>shMoveCol(id,c.i,0)});
   if(c.i<n-1) items.push({label:'Đưa về cuối', act:()=>shMoveCol(id,c.i,n-1)});
   if(m.type!=='CTT' && free.length){
@@ -2121,7 +2143,7 @@ function shPendUp(e){
 }
 function shPointerDown(e){
   const id=ov.id; if(!id) return;
-  if(e.target.closest('.sh-editor,.sh-fxin,.in-alt,.in-dv,.in-note-in,.in-slot,.in-dtype,.sh-dlg')) return;
+  if(e.target.closest('.sh-editor,.in-alt,.in-dv,.in-note-in,.in-slot,.in-dtype,.sh-dlg')) return;
   const xb=e.target.closest('.sh-x'), xi=xb?+xb.closest('[data-i]').dataset.i:-1;
   // chụp thông tin ô trước khi shFlush (shFlush vẽ lại bảng, ô cũ bị gỡ khỏi DOM)
   const inScroll=!!e.target.closest('.sh-scroll'), cell0=e.target.closest('[data-i]');
@@ -2219,7 +2241,7 @@ function shWireOverlay(root){
       else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); shEndEdit(id,false); }
       return;
     }
-    if(e.target.closest('.sh-fxin,.in-alt,.in-dv,.in-note-in')){
+    if(e.target.closest('.in-alt,.in-dv,.in-note-in')){
       if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); }
       else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); e.target.value=e.target.dataset.orig||''; e.target.blur(); sc.focus({preventScroll:true}); }
       return;
@@ -2237,21 +2259,21 @@ function shWireOverlay(root){
       const cell=shCell(id,m.cols[i].h), r=cell.getBoundingClientRect();
       shOpenMenu(id,m.cols[i].h,r.left+8,r.bottom);
     }
-    else if(i>=0 && e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); shStartEdit(id,m.cols[i].h,e.key,m.cols[i].ext?'orig':'name'); }
+    else if(i>=0 && e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); shStartEdit(id,m.cols[i].h,e.key,m.cols[i].ext?'orig':(e.key==='='?'def':'name')); }
   });
   sh.addEventListener('input',e=>{
     const ed=e.target.closest('.sh-editor'); if(ed){ shEditorState(ov.id,ed); return; }
-    const a=e.target.closest('.sh-fxin,.in-alt'); if(a){ const v=a.value.trim(), fx=isFormula(v); a.classList.toggle('is-fx',fx); a.classList.toggle('bad',fx&&!!formulaError(v)); }
+    const a=e.target.closest('.in-dv'); if(a){ const v=a.value.trim(), fx=isFormula(v); a.classList.toggle('is-fx',fx); a.classList.toggle('bad',fx&&!!formulaError(v)); }
   });
   sh.addEventListener('focusout',e=>{
     const ed=e.target.closest('.sh-editor'); if(!ed||ov.rendering) return;
     const st=shSt(ov.id); if(!st.edit) return;
     const edit=st.edit; st.edit=null; shApplyEdit(ov.id,edit,ed.value);
   });
-  // thanh công thức + khung chi tiết: ghi khi rời ô / Enter
+  // khung chi tiết: ghi khi rời ô / Enter
   sh.addEventListener('change',e=>{
     const id=ov.id, t=e.target;
-    if(t.matches('.sh-fxin,.in-alt,.in-dv,.in-note-in')) shFieldCommit(id,t);
+    if(t.matches('.in-alt,.in-dv,.in-note-in')) shFieldCommit(id,t);
     else if(t.matches('.in-slot')) shSwapSlot(id,t.dataset.h,t.value);
     else if(t.matches('.in-dtype')) shSetExtField(id,t.dataset.h,'.e-dtype',t.value);
   });
@@ -2260,6 +2282,7 @@ function shWireOverlay(root){
     const m=shModel(id), c=m.cols.find(x=>x.h===h); if(!c) return;
     if(e.target.closest('.in-close')){ ov.inspOpen=false; shUpdateInsp(id,false); return; }
     if(e.target.closest('.in-alt-reset')){ shCommit(id,h,''); return; }
+    if(e.target.closest('.in-def-drop')){ shDropDefault(id,h); return; }
     if(e.target.closest('.in-del')){ shDeleteExt(id,h); return; }
     const b=e.target.closest('.in-pos button[data-act]'); if(!b||b.disabled) return;
     const n=m.cols.length, a=b.dataset.act;
@@ -2283,7 +2306,7 @@ window.addEventListener('scroll',()=>{ if(shMenuEl && !shMenuEl.hidden && Date.n
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape' || !ov.open) return;
   if(shMenuEl && !shMenuEl.hidden) return;
-  if(e.target.closest && e.target.closest('.sh-editor,.sh-fxin,.in-alt,.in-dv,.in-note-in,.sh-search')) return;
+  if(e.target.closest && e.target.closest('.sh-editor,.in-alt,.in-dv,.in-note-in,.sh-search')) return;
   if(ov.dlg){ ov.dlg=false; ov.el.querySelector('.sh-dlg').hidden=true; return; }
   if(shSt(ov.id).sel){ ov.inspOpen=false; shSelect(ov.id,null,null); return; } // Esc lần 1: bỏ chọn cột, lần 2: thoát
   sheetExit();
