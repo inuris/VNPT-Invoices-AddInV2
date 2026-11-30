@@ -410,7 +410,7 @@
         <div class="field-note" style="margin-top:8px">
           <b>Tài khoản CAdmin</b>: tài khoản đăng nhập link cadmin.<br>
           <b>Tài khoản WebService</b>: tài khoản Service tạo ở menu Phân Quyền.<br>
-          <b>Loại chứng từ</b>: <code>CTT</code> / <code>GTGT</code> / <code>PXK</code>.<br>
+          <b>Loại chứng từ</b>: <code>CTT</code> / <code>GTGT</code> / <code>HDBH</code> / <code>PXK</code>.<br>
           <b>Domain</b>: không cần nhập <code>http(s)</code>.<br>
           <b>Cột mở rộng</b> (tùy chọn): thêm cột ghi vào thẻ <code>Extra</code>, <code>Extra1</code>...<code>Extra11</code> (cấp hóa đơn) hoặc <code>SP_Extra1</code>/<code>SP_Extra2</code> (cấp dòng). Kiểu: <code>string</code>/<code>numeric</code>/<code>datetime</code>. Tên cột mặc định là tên thẻ, đổi tên ở "Thứ tự &amp; tên cột".<br>
           <b>Cột hóa đơn đặc thù</b> (tùy chọn): chọn loại hóa đơn đặc thù để mẫu Excel bổ sung các cột hàng hóa đặc trưng (VD: Biển kiểm soát).<br>
@@ -424,7 +424,7 @@
 </div>
 
 <script>
-const DOC_TYPES = ["CTT","GTGT","PXK"];
+const DOC_TYPES = ["CTT","GTGT","HDBH","PXK"];
 const SLOTS = ["Extra","Extra1","Extra2","Extra3","Extra4","Extra5","Extra6","Extra7","Extra8","Extra9","Extra10","Extra11","SP_Extra1","SP_Extra2"];
 const DTYPES = ["string","numeric","datetime"];
 
@@ -436,6 +436,7 @@ const DTYPES = ["string","numeric","datetime"];
 const VNPT_CHECKBOXES = [
   {id:'leasing', keys:['VATRate_Leasing'], label:'Hóa đơn cho thuê tài chính'},
   {id:'discount', keys:['SBKe','NBKe'], label:'Hóa đơn chiết khấu thương mại'},
+  {id:'hdbh-reduction', type:'HDBH', keys:['GiamThueGTGT','TLTThue','STGThue'], headers:['GiamThueGTGT','TLTThue','STGThue'], label:'HDBH giảm thuế theo Nghị quyết: thêm cột GiamThueGTGT, TLTThue, STGThue'},
   {id:'pxk-currency', type:'PXK', keys:['LoaiTienTe','TyGia','HinhThucThanhToan'], headers:['LoaiTienTe','TyGia','HinhThucThanhToan'], label:'PXK bằng ngoại tệ: thêm cột LoaiTienTe, TyGia, HinhThucThanhToan'}
 ];
 const cbType = f => f.type || 'GTGT';
@@ -449,7 +450,7 @@ const SPECIAL_GOODS_TYPES = [
 ];
 
 // Cột mở rộng chọn "Fkey": cột chuẩn VNPT (khóa chống gửi trùng), xuất {type, field:'Fkey'}, không ghi thẻ Extra.
-const FKEY_SLOT='Fkey', FKEY_TYPES=['GTGT','PXK'];
+const FKEY_SLOT='Fkey', FKEY_TYPES=['GTGT','HDBH','PXK'];
 const KNOWN_FIELD_KEYS = new Set([
   FKEY_SLOT,
   ...VNPT_CHECKBOXES.reduce((a,f)=>a.concat(f.keys),[]),
@@ -478,6 +479,7 @@ function syncFkeyRow(row){
 // đúng thứ tự). Khách kéo-thả để đổi thứ tự riêng; chỉ xuất ra columnOrder khi khác mặc định.
 const DEFAULT_COLUMNS = {
   GTGT: ["STT","NgayHoaDon","HinhThucThanhToan","LoaiTienTe","TyGia","MaKhachHang","TenDonVi","HoTenNguoiMuaHang","MaSoThue","DiaChi","SoDienThoai","Email","MaDVQHNSach","SoHoChieu","CCCD","MaHang","TenSanPham","DVT","SoLuong","DonGia","TyLeChietKhau","SoTienChietKhau","GTKCThue","ThanhTien","ThueSuat_Dong","TienThueGTGT_Dong","Cong_Dong","TinhChat","TgTCThue","TgTThue","TTCKTMai","TgTTTBSo","TgTTTBChu"],
+  HDBH: ["STT","NgayHoaDon","HinhThucThanhToan","LoaiTienTe","TyGia","MaKhachHang","TenDonVi","HoTenNguoiMuaHang","MaSoThue","DiaChi","SoDienThoai","Email","MaDVQHNSach","SoHoChieu","CCCD","MaHang","TenSanPham","DVT","SoLuong","DonGia","TyLeChietKhau","SoTienChietKhau","ThanhTien","Cong_Dong","TinhChat","TgTCThue","TTCKTMai","TgTTTBSo","TgTTTBChu"],
   PXK: ["STT","NgayLap","LenhDieuDong","PhuongTienVanChuyen","NguoiXuatHang","NguoiVanChuyen","DonViNhan","MaSoThue","DiaChiNhan","NguoiNhanHang","MaHang","TenHang","DonViTinh","SoLuong","DonGia","ThanhTien","TongTien"],
   CTT: ["STT","NLap","MaKhachHang","DDanh","Ten","MST","DChi","SDThoai","QTich","CNCTru","Email","CMND","KTNhap","BHiem","TThang","DThang","Nam","TThien","SThue","TTNTThue","TTNCThue","GChu"]
 };
@@ -517,6 +519,40 @@ const COLUMN_INFO = {
     TTCKTMai:{req:false,note:'Tổng chiết khấu thương mại. Để TRỐNG -> tự tính = Σ SoTienChietKhau.',sample:null},
     TgTTTBSo:{req:false,note:'Tổng tiền thanh toán. Để TRỐNG -> tự tính = TgTCThue + TgTThue - TTCKTMai.',sample:null},
     TgTTTBChu:{req:false,note:'Tổng tiền thanh toán bằng chữ (tùy chọn). Chỉ gửi khi ô có giá trị; để trống -> không gửi (máy chủ tự sinh).',sample:null}
+  },
+  HDBH:{
+    STT:{req:true,note:'Số thứ tự hóa đơn. Để TRỐNG ở các dòng sản phẩm tiếp theo của cùng một hóa đơn.',sample:1},
+    NgayHoaDon:{req:true,note:'Ngày hóa đơn (yyyy-MM-dd).',sample:'@today'},
+    HinhThucThanhToan:{req:true,note:'Hình thức thanh toán (TM/CK).',sample:'CK'},
+    LoaiTienTe:{req:true,note:'Loại tiền tệ.',sample:'VND'},
+    TyGia:{req:false,note:'Tỷ giá (bỏ trống nếu là VND).',sample:null},
+    MaKhachHang:{req:false,note:'Mã khách hàng.',sample:'KH600402'},
+    TenDonVi:{req:false,note:'Tên đơn vị mua. Bắt buộc nếu nhập MaSoThue.',sample:'Công ty TNHH Thương mại ABC'},
+    HoTenNguoiMuaHang:{req:false,note:'Họ tên người mua hàng.',sample:'Nguyễn Văn A'},
+    MaSoThue:{req:false,note:'Mã số thuế người mua. Nhập ô này thì bắt buộc nhập TenDonVi và DiaChi.',sample:'0123456789'},
+    DiaChi:{req:false,note:'Địa chỉ người mua. Bắt buộc nếu nhập MaSoThue.',sample:'123 Đường ABC, Phường X, Quận 1, TP.HCM'},
+    SoDienThoai:{req:false,note:'Số điện thoại người mua.',sample:'0900000000'},
+    Email:{req:false,note:'Email nhận hóa đơn.',sample:'buyer@example.com'},
+    MaDVQHNSach:{req:false,note:'Mã đơn vị quan hệ ngân sách người mua.',sample:null},
+    SoHoChieu:{req:false,note:'Số hộ chiếu người mua. Có thể bổ sung các cột thông tin liên quan NgayCapHoChieu, NgayHetHanHoChieu, QuocTich.',sample:null},
+    CCCD:{req:false,note:'Căn cước công dân người mua.',sample:null},
+    MaHang:{req:false,note:'Mã hàng hóa/dịch vụ.',sample:'SP001'},
+    TenSanPham:{req:true,note:'Tên hàng hóa/dịch vụ.',sample:'Dịch vụ tư vấn triển khai'},
+    DVT:{req:false,note:'Đơn vị tính.',sample:'Gói'},
+    SoLuong:{req:false,note:'Số lượng.',sample:1},
+    DonGia:{req:false,note:'Đơn giá.',sample:1000000},
+    TyLeChietKhau:{req:false,note:'Tỷ lệ chiết khấu dòng (%).',sample:null},
+    SoTienChietKhau:{req:false,note:'Số tiền chiết khấu dòng.',sample:null},
+    ThanhTien:{req:false,note:'Thành tiền dòng (sau chiết khấu). Để TRỐNG -> tự tính = SoLuong × DonGia - SoTienChietKhau.',sample:null},
+    Cong_Dong:{req:false,note:'Cộng dòng. Để TRỐNG -> tự tính = ThanhTien; có giá trị -> dùng đúng giá trị.',sample:null},
+    TinhChat:{req:false,note:'Tính chất dòng: 1=Hàng hóa/DV (mặc định nếu trống), 2=Khuyến mại, 3=Chiết khấu TM, 4=Ghi chú (KHÔNG tính vào tổng).',sample:1},
+    TgTCThue:{req:false,note:'Tổng tiền hàng. Để TRỐNG -> tự tính = Σ ThanhTien (bỏ dòng Ghi chú).',sample:null},
+    TTCKTMai:{req:false,note:'Tổng chiết khấu thương mại (chỉ hiển thị, không trừ thêm vào tổng thanh toán). Để TRỐNG -> tự tính = Σ SoTienChietKhau.',sample:null},
+    TgTTTBSo:{req:false,note:'Tổng tiền thanh toán. Để TRỐNG -> tự tính = TgTCThue - Σ STGThue (số tiền giảm theo Nghị quyết).',sample:null},
+    TgTTTBChu:{req:false,note:'Tổng tiền thanh toán bằng chữ (tùy chọn). Chỉ gửi khi ô có giá trị; để trống -> không gửi (máy chủ tự sinh).',sample:null},
+    GiamThueGTGT:{req:false,note:'Hóa đơn có giảm thuế GTGT theo Nghị quyết (1 = có).',sample:1},
+    TLTThue:{req:false,note:'Tỷ lệ % tính thuế (dòng hàng).',sample:null},
+    STGThue:{req:false,note:'Số tiền được giảm thuế (dòng hàng).',sample:null}
   },
   PXK:{
     STT:{req:true,note:'Số thứ tự phiếu. Để TRỐNG ở các dòng sản phẩm tiếp theo của cùng một phiếu.',sample:1},
@@ -565,8 +601,12 @@ const COLUMN_INFO = {
     GChu:{req:false,note:'Ghi chú.',sample:null}
   }
 };
-// Dòng demo bổ sung của mẫu (TemplateColumns.ExtraSampleRows bên add-in): chỉ GTGT.
+// Dòng demo bổ sung của mẫu (TemplateColumns.ExtraSampleRows bên add-in): GTGT và HDBH.
 const EXTRA_SAMPLE_ROWS = {
+  HDBH: [
+    {MaHang:'SP002',TenSanPham:'Phần mềm kế toán ABC',DVT:'Bản quyền',SoLuong:2,DonGia:500000},
+    {MaHang:'SP003',TenSanPham:'Ghi chú: giá chưa gồm phí vận chuyển',TinhChat:4}
+  ],
   GTGT: [
     {MaHang:'SP002',TenSanPham:'Phần mềm kế toán ABC',DVT:'Bản quyền',SoLuong:2,DonGia:500000,ThueSuat_Dong:8},
     {MaHang:'SP003',TenSanPham:'Ghi chú: giá chưa gồm phí vận chuyển',TinhChat:4}
@@ -1510,7 +1550,7 @@ document.addEventListener('keydown', e=>{
 // Trong form chỉ có thẻ xem trước; việc sửa làm trong trình sửa toàn màn hình (1 DOM dùng chung, mở cho 1 kết nối).
 // Dữ liệu vẫn nằm ở ul.co-list (ẩn) + .defs + .row.ext + mappingState như bản chính. Mọi thao tác ghi ngược vào các
 // phần tử đó (altChanged / columnOrderState / .defs / .exts) rồi gọi formToJson, nên JSON xuất ra không đổi.
-const TYPE_NAMES = {GTGT:'Hóa đơn', PXK:'Phiếu xuất kho', CTT:'Chứng từ'};
+const TYPE_NAMES = {GTGT:'Hóa đơn', HDBH:'Hóa đơn bán hàng', PXK:'Phiếu xuất kho', CTT:'Chứng từ'};
 const COLUMN_INFO_LC = {};
 for(const t of Object.keys(COLUMN_INFO)){ COLUMN_INFO_LC[t]={}; for(const h of Object.keys(COLUMN_INFO[t])) COLUMN_INFO_LC[t][h.toLowerCase()]=COLUMN_INFO[t][h]; }
 const sheetState = {}; // connId -> {sel: header|null, edit: {h,orig,t,kind}|null}
@@ -2471,6 +2511,16 @@ const RP_DEFAULT = {
     ['TrangThai','Trạng thái HĐ','Type','type'],['NgayHoaDon','Ngày hóa đơn','ArisingDate','date'],['TenDonVi','Tên đơn vị','CusName','text'],
     ['HoTenNguoiMuaHang','Họ tên người mua hàng','Buyer','text'],['MaSoThue','Mã số thuế khách hàng','CusTaxCode','text'],
     ['TienTruocThue','Tổng tiền trước thuế','#rateGross','money'],['ThueSuat','Thuế suất','#rate','text'],['TienThue','Tổng tiền thuế','#rateVat','money'],['TongTien','Tổng tiền hóa đơn','#rateTotal','money']],
+  HDBH:[['STT','STT','#stt','int'],
+    ['MauSo','Mẫu số','InvoicePattern','text'],
+    ['KyHieu','Ký hiệu','SerialNo','text'],
+    ['SoHoaDon','Số hóa đơn','InvoiceNo','int'],
+    ['TrangThai','Trạng thái HĐ','Type','type'],
+    ['NgayHoaDon','Ngày hóa đơn','ArisingDate','date'],
+    ['TenDonVi','Tên đơn vị','CusName','text'],
+    ['HoTenNguoiMuaHang','Họ tên người mua hàng','Buyer','text'],
+    ['MaSoThue','Mã số thuế khách hàng','CusTaxCode','text'],
+    ['TongTien','Tổng tiền hóa đơn','Amount','money']],
   PXK:[['STT','STT','#stt','int'],['MauSo','Mẫu số','InvoicePattern','text'],['KyHieu','Ký hiệu','SerialNo','text'],['SoPhieu','Số phiếu','InvoiceNo','int'],
     ['TrangThai','Trạng thái','Type','type'],['NgayLap','Ngày lập','ArisingDate','date'],['DonViNhan','Đơn vị nhận','CusName','text'],['MaSoThue','Mã số thuế','CusTaxCode','text'],
     ['LenhDieuDong','Lệnh điều động','LDDNBo','text'],['TongTien','Tổng tiền','Amount','money']],
@@ -2519,6 +2569,9 @@ const RP_CTT_N='CTu/DLCTu/NDCTu/';
 const RP_GROUPS={
   GTGT:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người mua',items:RP_BUYER},{g:'Thông tin hóa đơn',items:RP_INV_COMMON.concat(RP_EXTRAS)},
     {g:'Tiền theo thuế suất',items:RP_TAX},{g:'Thông tin sản phẩm',items:RP_PROD}],
+  HDBH:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người mua',items:RP_BUYER},
+    {g:'Thông tin hóa đơn',items:RP_INV_COMMON.filter(x=>!/^VAT_/.test(x[0])).map(x=>x[0]==='InvoiceName'?['InvoiceName','Tên loại hóa đơn','text','Hóa đơn bán hàng']:x).concat(RP_EXTRAS)},
+    {g:'Thông tin sản phẩm',items:RP_PROD.filter(x=>!/VAT|DiscountNonTax/.test(x[0]))}],
   PXK:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người nhận',items:RP_BUYER},
     {g:'Thông tin phiếu',items:RP_INV_COMMON.filter(x=>!/^(VAT_|Discount_)/.test(x[0])).map(x=>x[0]==='InvoiceNo'?['InvoiceNo','Số phiếu','int','3']:x[0]==='InvoiceName'?['InvoiceName','Tên loại chứng từ','text','Phiếu xuất kho kiêm vận chuyển nội bộ']:x).concat(RP_PXK_INV,RP_EXTRAS)},
     {g:'Thông tin sản phẩm',items:RP_PROD.filter(x=>!/VAT|DiscountNonTax|TyLeTinhThue|SoTienGiamThue/.test(x[0]))}],
@@ -2544,6 +2597,11 @@ const RP_SAMPLE={
     {f:{InvoiceNo:19,ArisingDate:'2026-11-26',Type:'Thay thế',CusCode:'KH0007',CusName:'Công ty CP Dịch vụ DEF',Buyer:'',CusTaxCode:'0301122334',CusAddress:'12 Trần Phú, Đà Nẵng',Fkey:'HD000019',Kind_of_Payment:'CK',
        PatternAdjust:'1/001',SerialAdjust:'C26TAA',NoAdjust:15,ArisingDateAdjust:'2026-11-20'},
      p:[RP_P('DV01','Phí dịch vụ bảo trì tháng 11','Tháng',1,2000000,'8%')]}],
+  HDBH:[
+    {f:{InvoiceNo:1,ArisingDate:'2026-11-30',Type:'Gốc',CusCode:'KH0001',CusName:'Công ty TNHH Thương mại XYZ',Buyer:'Nguyễn Văn A',CusTaxCode:'0109876543',CusAddress:'45 Lê Lợi, Quận 1, TP.HCM',Fkey:'BH000001',Kind_of_Payment:'CK',VAT_Rate:''},
+     p:[RP_P('SP001','Bút bi Thiên Long','Cây',100,5000,''),RP_P('SP002','Giấy A4 Double A','Ram',20,65000,'')]},
+    {f:{InvoiceNo:2,ArisingDate:'2026-12-02',Type:'Gốc',CusCode:'KL',CusName:'Khách lẻ',Buyer:'Trần Thị B',CusTaxCode:'',CusAddress:'Hà Nội',Fkey:'BH000002',Kind_of_Payment:'TM',VAT_Rate:''},
+     p:[RP_P('SP010','Sổ tay bìa da','Quyển',4,85000,'')]}],
   PXK:[
     {f:{InvoiceNo:3,ArisingDate:'2026-11-05',Type:'Gốc',CusName:'Chi nhánh Đồng Nai',CusTaxCode:'0312345678-001',LDDNBo:'LDD0011',PTVCHUYEN:'61C-13852',TNVCHUYEN:'Trần Văn V'},
      p:[RP_P('SP001','Bút bi Thiên Long','Cây',500,5000,''),RP_P('SP002','Giấy A4 Double A','Ram',40,65000,'')]},
@@ -2556,7 +2614,7 @@ const RP_SAMPLE={
        'CTu/DLCTu/NDCTu/NNT/DChi':'88 Nguyễn Huệ, TP.HCM','CTu/DLCTu/NDCTu/TTNCNKTru/KTNhap':'Thù lao','CTu/DLCTu/NDCTu/TTNCNKTru/TTNCThue':15000000,'CTu/DLCTu/NDCTu/TTNCNKTru/TTNTThue':15000000,'CTu/DLCTu/NDCTu/TTNCNKTru/SThue':1500000}}]
 };
 (function(){ // tổng tiền chứng từ tính từ dòng hàng
-  for(const t of ['GTGT','PXK']) for(const inv of RP_SAMPLE[t]){
+  for(const t of ['GTGT','HDBH','PXK']) for(const inv of RP_SAMPLE[t]){
     const f=inv.f, by={};
     let tot=0,vat=0; for(const x of inv.p){ tot+=x.Total; vat+=x.VATAmount; if(x.VATRate){ const g=by[x.VATRate]=by[x.VATRate]||[0,0]; g[0]+=x.Total; g[1]+=x.VATAmount; } }
     f.Total=tot; f.VAT_Amount=vat; f.Amount=tot+vat;
@@ -2612,7 +2670,7 @@ function rpDef(t,h){ return (RP_DEFAULT[t]||[]).find(d=>d[0].toLowerCase()===Str
 function rpItem(t,path){ const lp=String(path||'').toLowerCase(); for(const g of RP_GROUPS[t]||[]) for(const it of g.items) if(it[0].toLowerCase()===lp) return Object.assign({g:g.g},{path:it[0],label:it[1],dtype:it[2],sample:it[3]}); return null; }
 function rpDefaultCols(t){ return (RP_DEFAULT[t]||[]).map(d=>({src:'h',key:d[0],title:''})); }
 function initReportState(id,data){
-  const r=(data&&data.report)||{}, st={name:'',types:{GTGT:null,PXK:null,CTT:null},split:null,keep:{}};
+  const r=(data&&data.report)||{}, st={name:'',types:{GTGT:null,HDBH:null,PXK:null,CTT:null},split:null,keep:{}};
   ['startRow','header','activeSheet','repeatRows','convertToVnd','excluded'].forEach(k=>{ if(r[k]!==undefined) st.keep[k]=r[k]; });
   const tpls=Array.isArray(r.templates)?r.templates.filter(x=>x&&typeof x==='object'):[];
   let idx=-1;
@@ -2667,7 +2725,7 @@ function collectReport(id){
   if(st.keep.repeatRows===false) out.repeatRows=false;
   if(st.keep.convertToVnd===true) out.convertToVnd=true;
   const types=[];
-  for(const t of ['GTGT','PXK','CTT']){
+  for(const t of ['GTGT','HDBH','PXK','CTT']){
     const cols=st.types[t]; if(!cols || !cols.length || rpIsDefault(t,cols)) continue;
     types.push({type:t,columns:cols.map(c=>{
       const i=rpColInfo(t,c), o={};
@@ -2695,16 +2753,16 @@ function collectReport(id){
   return Object.keys(out).length?out:null;
 }
 
-// ---- nút Mẫu GTGT / PXK / CTT trong form ----
+// ---- nút Mẫu GTGT / HDBH / PXK / CTT trong form ----
 const ICON_STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 const ICON_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 function tplBtnsHtml(counts,act){
-  return ['GTGT','PXK','CTT'].map(t=>{ const n=counts[t]||0;
+  return ['GTGT','HDBH','PXK','CTT'].map(t=>{ const n=counts[t]||0;
     return `<button type="button" class="tpl-btn${n?' changed':''}" data-t="${t}" data-act="${act}" title="${n?n+' thay đổi so với mặc định':'Đang dùng mặc định'}">Mẫu ${t}${n?` <span class="tpl-n">${n}</span>${ICON_PEN}`:''}</button>`; }).join('');
 }
 function renderReportBtns(id){
   const conn=document.getElementById(id), box=conn&&conn.querySelector('.rp-btns'); if(!box) return;
-  const c={}; ['GTGT','PXK','CTT'].forEach(t=>c[t]=rpEditCount(id,t));
+  const c={}; ['GTGT','HDBH','PXK','CTT'].forEach(t=>c[t]=rpEditCount(id,t));
   box.innerHTML=tplBtnsHtml(c,'rp');
 }
 
@@ -2719,7 +2777,7 @@ function rpEnsure(){
     <div class="sh-top">
       <div class="sh-title"></div>
       <div class="sh-seg" role="tablist" aria-label="Loại chứng từ"></div>
-      <select class="sh-typesel" aria-label="Loại chứng từ">${['GTGT','PXK','CTT'].map(t=>`<option value="${t}">${TYPE_NAMES[t]}</option>`).join('')}</select>
+      <select class="sh-typesel" aria-label="Loại chứng từ">${['GTGT','HDBH','PXK','CTT'].map(t=>`<option value="${t}">${TYPE_NAMES[t]}</option>`).join('')}</select>
       <span class="spacer"></span>
       <button class="mini sh-exit" type="button">Thoát</button>
       <button class="primary mini sh-done" type="button">Lưu</button>
@@ -2784,7 +2842,7 @@ function rpRender(){
   const cols=rpCols(id,t), custom=!!st.types[t] && !rpIsDefault(t,st.types[t]);
   const nm=conn.querySelector('.f-name').value.trim(), idx=[...document.querySelectorAll('.conn')].indexOf(conn)+1;
   el.querySelector('.sh-title').textContent='Mẫu xuất báo cáo - '+(nm||('Kết nối '+idx));
-  el.querySelector('.sh-seg').innerHTML=['GTGT','PXK','CTT'].map(x=>`<button type="button" role="tab" aria-selected="${x===t}" class="${x===t?'on':''}" data-t="${x}">${TYPE_NAMES[x]}${rpEditCount(id,x)?'<span class="dot"></span>':''}</button>`).join('');
+  el.querySelector('.sh-seg').innerHTML=['GTGT','HDBH','PXK','CTT'].map(x=>`<button type="button" role="tab" aria-selected="${x===t}" class="${x===t?'on':''}" data-t="${x}">${TYPE_NAMES[x]}${rpEditCount(id,x)?'<span class="dot"></span>':''}</button>`).join('');
   el.querySelector('.sh-typesel').value=t;
   el.querySelector('.rp-groups').innerHTML=(RP_GROUPS[t]||[]).map((g,gi)=>{
     const n=g.items.filter(it=>rpFind(cols,t,it[0])>=0).length;
