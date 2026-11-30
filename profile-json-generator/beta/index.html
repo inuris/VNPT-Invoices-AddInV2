@@ -901,6 +901,7 @@ function addConn(data){
       <summary class="st" style="cursor:pointer"><h4>Mẫu xuất báo cáo</h4><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
       <div class="rp-name-row"><label for="${id}-rpname">Tên mẫu báo cáo</label><input id="${id}-rpname" class="rp-name" placeholder="Báo cáo mở rộng" spellcheck="false" oninput="rpNameInput('${id}',this.value)"></div>
       <div class="tpl-btns rp-btns"></div>
+      <div class="checkbox-row" style="margin-top:10px"><input type="checkbox" class="rp-repeat" id="${id}-rprepeat" onchange="rpRepeatInput('${id}',this.checked)"><label for="${id}-rprepeat">Lặp dòng với hóa đơn có nhiều thuế suất/sản phẩm</label></div>
     </details>
 
     <details class="sec enc-sec" ${data.textEncoding?'open':''}>
@@ -937,6 +938,7 @@ function addConn(data){
   initMappingState(id, data);
   initReportState(id, data);
   node.querySelector('.rp-name').value = reportState[id].name;
+  node.querySelector('.rp-repeat').checked = reportState[id].keep.repeatRows!==false;
   renderReportBtns(id);
   renderMapping(id); // vẽ cả danh sách thứ tự cột + tên thay thế
   wireColumnOrderDrag(node.querySelector('.co-list'));
@@ -2576,12 +2578,14 @@ function rpPreviewRows(t,cols,st){
     const count=rates?rates.length:(ls.length||1);
     for(let i=0;i<count;i++){
       const rowNo=rows.length+1;
+      const rep=st.keep.repeatRows!==false;
       rows.push(cols.map(c=>{
         if(c.src==='f') return '(công thức)';
-        if(c.src==='v') return c.key;
+        if(c.src==='v') return !rep && i>0 ? '' : c.key;
         const inf=rpColInfo(t,c), path=c.src==='h'?inf.path:c.key, lp=path.toLowerCase(), dt=c.dataType||inf.dtype;
         let v;
-        if(path==='#stt') v=rates?rowNo:n+1;
+        if(!rep && i>0 && !lp.startsWith(RP_LINE_PREFIX) && !lp.startsWith('#rate') && path!=='#line') v='';
+        else if(path==='#stt') v=rates&&rep?rowNo:n+1;
         else if(path==='#rate') v=rates?rates[i].rate:'';
         else if(path==='#rateGross') v=rates?rates[i].gross:'';
         else if(path==='#rateVat') v=rates?rates[i].vat:'';
@@ -2607,14 +2611,14 @@ function rpItem(t,path){ const lp=String(path||'').toLowerCase(); for(const g of
 function rpDefaultCols(t){ return (RP_DEFAULT[t]||[]).map(d=>({src:'h',key:d[0],title:''})); }
 function initReportState(id,data){
   const r=(data&&data.report)||{}, st={name:'',types:{GTGT:null,PXK:null,CTT:null},split:null,keep:{}};
-  ['startRow','header','activeSheet','excluded'].forEach(k=>{ if(r[k]!==undefined) st.keep[k]=r[k]; });
+  ['startRow','header','activeSheet','repeatRows','excluded'].forEach(k=>{ if(r[k]!==undefined) st.keep[k]=r[k]; });
   const tpls=Array.isArray(r.templates)?r.templates.filter(x=>x&&typeof x==='object'):[];
   let idx=-1;
   if(tpls.length){ if(typeof r.template==='string' && r.template!=='') idx=tpls.findIndex(x=>String(x.name||'').toLowerCase()===r.template.toLowerCase()); if(idx<0) idx=0; }
   if(idx>=0){
     const tp=tpls[idx];
     st.name=String(tp.name||'');
-    ['startRow','header','activeSheet'].forEach(k=>{ if(st.keep[k]===undefined && tp[k]!==undefined) st.keep[k]=tp[k]; });
+    ['startRow','header','activeSheet','repeatRows'].forEach(k=>{ if(st.keep[k]===undefined && tp[k]!==undefined) st.keep[k]=tp[k]; });
     for(const tt of (tp.types||[])){
       const t=String((tt&&tt.type)||'').toUpperCase(); if(!st.types.hasOwnProperty(t) || !Array.isArray(tt.columns) || !tt.columns.length) continue;
       st.types[t]=tt.columns.filter(c=>c&&typeof c==='object').map(c=>{
@@ -2658,6 +2662,7 @@ function collectReport(id){
   const st=reportState[id]; if(!st) return null;
   const out={};
   for(const k of ['startRow','header','activeSheet']) if(st.keep[k]!==undefined) out[k]=st.keep[k];
+  if(st.keep.repeatRows===false) out.repeatRows=false;
   const types=[];
   for(const t of ['GTGT','PXK','CTT']){
     const cols=st.types[t]; if(!cols || !cols.length || rpIsDefault(t,cols)) continue;
@@ -2959,6 +2964,7 @@ function rpWire(el){
   });
   window.addEventListener('resize',()=>{ if(rpv.open) rpRender(); });
 }
+function rpRepeatInput(id,on){ if(!reportState[id]) initReportState(id,{}); if(on) delete reportState[id].keep.repeatRows; else reportState[id].keep.repeatRows=false; formToJson(); }
 function rpNameInput(id,v){ if(!reportState[id]) initReportState(id,{}); reportState[id].name=v; formToJson(); }
 
 // khởi tạo: khôi phục từ localStorage nếu có, không thì 1 kết nối mẫu
