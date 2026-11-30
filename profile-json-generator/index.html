@@ -195,9 +195,7 @@
   .sh-th{cursor:grab;user-select:none;touch-action:pan-x pan-y;font-weight:700}
   .sh-th.isreq .sh-cell{color:var(--req)}
   .sh-orig{color:#4b5160;cursor:grab;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
-  .sh-orig.is-ext{color:var(--text);cursor:text;font-family:inherit;font-size:12.5px}
-  .sh-orig .ph{color:#9aa0ad;font-family:ui-monospace,Menlo,Consolas,monospace}
-  .sh-orig.is-ext .sh-cell{padding-right:24px}
+    .sh-orig.is-ext .sh-cell{padding-right:24px}
   .sh-alt,.sh-val{cursor:text}
   .in-hint{margin-top:4px;font-size:11.5px;color:var(--muted);line-height:1.5}
   .in-extra{margin-top:6px;font-size:11.5px;color:var(--muted)}
@@ -218,7 +216,7 @@
   .sh-table .sh-r-orig>td,.sh-table .sh-r-alt>td,.sh-table .sh-r-val>td{background:#f3f5fb !important;border-right-color:#f3f5fb;border-bottom-color:#f3f5fb;padding:3px;height:auto}
   .sh-table .sh-r-orig>th,.sh-table .sh-r-alt>th,.sh-table .sh-r-val>th{background:#e6eaf6;color:var(--accent-ink);border-bottom-color:#e6eaf6}
   .sh-r-orig .sh-cell,.sh-r-alt .sh-cell,.sh-r-val .sh-cell{border:1px solid #d9dde8;border-radius:6px;background:#fff;min-height:26px}
-  .sh-r-orig .sh-orig:not(.is-ext) .sh-cell{background:#e9ebf0;border-color:#e9ebf0}
+  .sh-r-orig .sh-orig .sh-cell{background:#e9ebf0;border-color:#e9ebf0}
   .sh-table .sh-r-alt>td.colsel,.sh-table .sh-r-val>td.colsel,.sh-table .sh-r-orig>td.colsel{background:#e4e9fb !important}
   .sh-r-alt .sh-alt.dup .sh-cell{border-color:var(--sh-dup);box-shadow:inset 0 0 0 1px var(--sh-dup)}
   .sh-r-val .sh-val.bad .sh-cell{border-color:var(--danger-text);box-shadow:inset 0 0 0 1px var(--danger-text)}
@@ -1837,13 +1835,12 @@ function renderEditor(id){
   h+='<tr role="row" class="sh-r-orig"><th class="sh-rn sh-lbl" role="rowheader">Cột gốc</th>';
   vis.forEach(c=>{
     if(c.ext){
-      const name=c.alt;
-      h+=`<td class="sh-orig is-ext${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${name?esc(name):'<span class="ph">'+esc(c.slot)+'</span>'}<button type="button" class="sh-x" tabindex="-1" aria-label="Xóa cột" title="Xóa cột">${SH_X}</button></div></td>`;
+      h+=`<td class="sh-orig is-ext${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${esc(c.slot)}<button type="button" class="sh-x" tabindex="-1" aria-label="Xóa cột" title="Xóa cột">${SH_X}</button></div></td>`;
     } else h+=`<td class="sh-orig${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${esc(c.def)}${c.req?'<b class="sh-req">*</b>':''}</div></td>`;
   });
   h+='</tr><tr role="row" class="sh-r-alt"><th class="sh-rn sh-lbl" role="rowheader">Đổi tên</th>';
   vis.forEach(c=>{
-    const inner=c.ext?'':esc(c.alt);
+    const inner=esc(c.alt);
     h+=`<td class="sh-alt${c.dup?' dup':''}${cs(c)}" role="gridcell" data-i="${c.i}"><div class="sh-cell">${inner}</div></td>`;
   });
   h+='</tr><tr role="row" class="sh-r-val"><th class="sh-rn sh-lbl" role="rowheader">Giá trị</th>';
@@ -2043,7 +2040,7 @@ function shInsertExt(id,h,side){
   hs.splice(i<0?hs.length:(side==='left'?i:i+1),0,slot);
   shSetOrder(id,hs);
   shSelect(id,slot);
-  shStartEdit(id,slot,undefined,'orig');
+  shStartEdit(id,slot,undefined,'name');
 }
 function shDeleteExt(id,h){
   const m=shModel(id), c=m.cols.find(x=>x.h===h); if(!c||!c.ext) return;
@@ -2078,20 +2075,14 @@ function shResetNames(id){
   syncMappingFromDom(id); renderColumnOrderList(id); formToJson();
 }
 
-// ---- sửa tại ô. kind: 'name' = ô Đổi tên, 'orig' = ô Cột gốc của cột mở rộng (tên cột), 'def' = ô Giá trị ----
-const SH_KIND_CELL={name:'.sh-alt', orig:'.sh-orig', def:'.sh-val'};
+// ---- sửa tại ô. kind: 'name' = ô Đổi tên, 'def' = ô Giá trị ----
+const SH_KIND_CELL={name:'.sh-alt', def:'.sh-val'};
 // Ô Giá trị ở khung chi tiết: tự cao theo nội dung để thấy hết công thức dài.
 function shGrow(el){ if(!el) return; el.style.height='auto'; el.style.height=el.scrollHeight+'px'; }
 function shStartEdit(id,h,init,kind){
   kind=kind||'name';
   shFlush(id);
   const sh=shSheet(id), st=shSt(id), m=shModel(id), c=m.cols.find(x=>x.h===h); if(!sh||!c) return;
-  if(kind==='orig' && !c.ext) kind='name';
-  if(kind==='name' && c.ext){
-    shNotice('Cột mở rộng: gõ tên ở dòng Cột gốc');
-    if(init!==undefined && isFormula(init)) shStartEdit(id,h,init,'def');
-    return;
-  }
   st.sel=h;
   renderSheet(id);
   shSelect(id,h);
@@ -2104,7 +2095,7 @@ function shStartEdit(id,h,init,kind){
   cell.classList.add('editing');
   box.innerHTML='<input size="1" class="sh-editor'+(kind==='def'?' alt-in':'')+'" spellcheck="false" aria-label="'+(kind==='def'?'Giá trị của cột ':'Sửa tên cột ')+esc(c.def)+'">';
   const inp=box.firstChild;
-  inp.placeholder=kind==='def'?'VD: VND hoặc =Cột1&Cột2':(kind==='orig'?'Tên cột: '+c.slot:((c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Tên mặc định: '+c.def));
+  inp.placeholder=kind==='def'?'VD: VND hoặc =Cột1&Cột2':(c.ext?'Tên cột: '+c.slot:((c.def==='STT'&&m.type!=='CTT')?'Trống = tự động (cả file 1 hóa đơn)':'Tên mặc định: '+c.def));
   inp.value=init===undefined?orig:init;
   inp.focus();
   if(init===undefined) inp.select(); else inp.setSelectionRange(inp.value.length,inp.value.length);
@@ -2132,7 +2123,7 @@ function shEndEdit(id,save,move){
   const sh=shSheet(id), inp=sh.querySelector('.sh-editor'), value=inp?inp.value:ed.orig;
   st.edit=null;
   const m=shModel(id), vis=m.cols; let i=vis.findIndex(c=>c.h===ed.h), nextH=null;
-  if(move && i>=0){ for(let j=i+move;j>=0&&j<vis.length;j+=move){ const cj=vis[j]; if(ed.kind==='orig'?cj.ext:ed.kind==='name'?!cj.ext:true){ nextH=cj.h; break; } } }
+  if(move && i>=0){ const j=i+move; if(j>=0&&j<vis.length) nextH=vis[j].h; }
   if(save) shApplyEdit(id,ed,value); else renderSheet(id);
   if(nextH){ shStartEdit(id,nextH,undefined,ed.kind); return; }
   sh.querySelector('.sh-scroll').focus({preventScroll:true});
@@ -2160,10 +2151,10 @@ function shShowTip(id,cell){
   const m=shModel(id), c=m.cols[+cell.dataset.i]; if(!c) return;
   const li=[];
   if(cell.classList.contains('sh-orig')){
-    if(c.ext){ li.push('<li>Cột mở rộng, thẻ <code>'+esc(c.slot)+'</code></li><li>Bấm để gõ tên cột bất kỳ</li>'); if(c.note) li.push('<li class="mut">'+esc(c.note)+'</li>'); }
+    if(c.ext){ li.push('<li>Cột mở rộng, thẻ <code>'+esc(c.slot)+'</code></li><li class="mut">Gõ tên cột ở dòng Đổi tên</li>'); if(c.note) li.push('<li class="mut">'+esc(c.note)+'</li>'); }
     else { if(c.req) li.push('<li>Bắt buộc</li>'); li.push('<li class="mut">'+esc(c.note||c.def)+'</li>'); }
   } else if(cell.classList.contains('sh-alt')){
-    li.push(c.ext?'<li>Cột mở rộng: gõ tên ở dòng Cột gốc</li>':'<li>Điền tên cột thay thế</li>');
+    li.push('<li>Điền tên cột thay thế</li>');
     if(c.fx && !c.ext) li.push('<li class="mut">Để trống nếu file không có cột này</li>');
     if(c.dup) li.push('<li class="err">Trùng tên với cột '+esc(c.dup)+'</li>');
   } else if(cell.classList.contains('sh-val')){
@@ -2237,7 +2228,7 @@ function shMenuItems(id,h,sub){
     free.forEach(s=>items.push({label:s, act:()=>shSwapSlot(id,h,s)}));
     return items;
   }
-  items.push({label:'Đổi tên', act:()=>shStartEdit(id,h,undefined,c.ext?'orig':'name')});
+  items.push({label:'Đổi tên', act:()=>shStartEdit(id,h,undefined,'name')});
   items.push({label:'Nhập công thức', act:()=>shStartEdit(id,h,c.fx?c.fxText:'=','def')});
   if(c.alt) items.push({label:'Khôi phục tên mặc định', act:()=>shCommit(id,h,'')});
   if(c.fx) items.push({label:'Xóa công thức', act:()=>shSetValue(id,h,'')});
@@ -2339,8 +2330,8 @@ function shPointerDown(e){
   if(cellRow>=0){ shSetCell(id,cellRow,cellIdx); setTimeout(()=>shSheet(id).querySelector('.sh-scroll').focus({preventScroll:true}),0); return; }
   ov.cell=null; shSheet(id).querySelectorAll('td.cellsel').forEach(el=>el.classList.remove('cellsel'));
   const isAlt=cl.has('sh-alt'), isVal=cl.has('sh-val'), isOrig=cl.has('sh-orig');
-  const kind=isAlt?'name':isVal?'def':(isOrig&&c.ext)?'orig':null;
-  const sec=isAlt?'alt':isVal?'dv':isOrig?(c.ext?'alt':'orig'):null;
+  const kind=isAlt?'name':isVal?'def':null;
+  const sec=isAlt?'alt':isVal?'dv':isOrig?'orig':null;
   shSelect(id,c.h,sec);
   if(e.button!==0) return;
   if(kind){ ov.pend={id,h:c.h,kind,x:e.clientX,y:e.clientY,pid:e.pointerId}; window.addEventListener('pointerup',shPendUp); return; }
@@ -2451,13 +2442,13 @@ function shWireOverlay(root){
       const dx=e.key==='ArrowLeft'?-1:1;
       if(e.altKey){ if(i>=0) shMoveCol(id,i,i+dx); } else shMoveSel(id,i<0?(dx>0?1:0):dx);
     } else if(e.key==='Home'||e.key==='End'){ e.preventDefault(); if(vis.length) shSelect(id,vis[e.key==='Home'?0:vis.length-1].h); }
-    else if(i>=0 && (e.key==='F2'||e.key==='Enter')){ e.preventDefault(); shStartEdit(id,m.cols[i].h,undefined,m.cols[i].ext?'orig':'name'); }
+    else if(i>=0 && (e.key==='F2'||e.key==='Enter')){ e.preventDefault(); shStartEdit(id,m.cols[i].h,undefined,'name'); }
     else if(i>=0 && (e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey))){
       e.preventDefault();
       const cell=shCell(id,m.cols[i].h), r=cell.getBoundingClientRect();
       shOpenMenu(id,m.cols[i].h,r.left+8,r.bottom);
     }
-    else if(i>=0 && e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); shStartEdit(id,m.cols[i].h,e.key,m.cols[i].ext?'orig':(e.key==='='?'def':'name')); }
+    else if(i>=0 && e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); shStartEdit(id,m.cols[i].h,e.key,e.key==='='?'def':'name'); }
   });
   sh.addEventListener('input',e=>{
     const ed=e.target.closest('.sh-editor'); if(ed){ shEditorState(ov.id,ed); return; }
