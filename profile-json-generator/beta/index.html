@@ -902,6 +902,7 @@ function addConn(data){
       <div class="rp-name-row"><label for="${id}-rpname">Tên mẫu báo cáo</label><input id="${id}-rpname" class="rp-name" placeholder="Báo cáo mở rộng" spellcheck="false" oninput="rpNameInput('${id}',this.value)"></div>
       <div class="tpl-btns rp-btns"></div>
       <div class="checkbox-row" style="margin-top:10px"><input type="checkbox" class="rp-repeat" id="${id}-rprepeat" onchange="rpRepeatInput('${id}',this.checked)"><label for="${id}-rprepeat">Lặp dòng với hóa đơn có nhiều thuế suất/sản phẩm</label></div>
+      <div class="checkbox-row" style="margin-top:6px"><input type="checkbox" class="rp-convert" id="${id}-rpconvert" onchange="rpConvertInput('${id}',this.checked)"><label for="${id}-rpconvert">Quy đổi ngoại tệ ra VND</label></div>
     </details>
 
     <details class="sec enc-sec" ${data.textEncoding?'open':''}>
@@ -939,6 +940,7 @@ function addConn(data){
   initReportState(id, data);
   node.querySelector('.rp-name').value = reportState[id].name;
   node.querySelector('.rp-repeat').checked = reportState[id].keep.repeatRows!==false;
+  node.querySelector('.rp-convert').checked = reportState[id].keep.convertToVnd===true;
   renderReportBtns(id);
   renderMapping(id); // vẽ cả danh sách thứ tự cột + tên thay thế
   wireColumnOrderDrag(node.querySelector('.co-list'));
@@ -2468,10 +2470,10 @@ const RP_DEFAULT = {
   GTGT:[['STT','STT','#stt','int'],['MauSo','Mẫu số','InvoicePattern','text'],['KyHieu','Ký hiệu','SerialNo','text'],['SoHoaDon','Số hóa đơn','InvoiceNo','int'],
     ['TrangThai','Trạng thái HĐ','Type','type'],['NgayHoaDon','Ngày hóa đơn','ArisingDate','date'],['TenDonVi','Tên đơn vị','CusName','text'],
     ['HoTenNguoiMuaHang','Họ tên người mua hàng','Buyer','text'],['MaSoThue','Mã số thuế khách hàng','CusTaxCode','text'],
-    ['TienTruocThue','Tổng tiền trước thuế','#rateGross','number'],['ThueSuat','Thuế suất','#rate','text'],['TienThue','Tổng tiền thuế','#rateVat','number'],['TongTien','Tổng tiền hóa đơn','#rateTotal','number']],
+    ['TienTruocThue','Tổng tiền trước thuế','#rateGross','money'],['ThueSuat','Thuế suất','#rate','text'],['TienThue','Tổng tiền thuế','#rateVat','money'],['TongTien','Tổng tiền hóa đơn','#rateTotal','money']],
   PXK:[['STT','STT','#stt','int'],['MauSo','Mẫu số','InvoicePattern','text'],['KyHieu','Ký hiệu','SerialNo','text'],['SoPhieu','Số phiếu','InvoiceNo','int'],
     ['TrangThai','Trạng thái','Type','type'],['NgayLap','Ngày lập','ArisingDate','date'],['DonViNhan','Đơn vị nhận','CusName','text'],['MaSoThue','Mã số thuế','CusTaxCode','text'],
-    ['LenhDieuDong','Lệnh điều động','LDDNBo','text'],['TongTien','Tổng tiền','Amount','number']],
+    ['LenhDieuDong','Lệnh điều động','LDDNBo','text'],['TongTien','Tổng tiền','Amount','money']],
   CTT:[['STT','STT','#stt','int'],['MauSo','Mẫu số','#pattern','text'],['KyHieu','Ký hiệu','CTu/DLCTu/TTChung/KHCTu','text'],['SoChungTu','Số chứng từ','CTu/DLCTu/TTChung/SCTu','int'],
     ['NLap','Ngày lập','CTu/DLCTu/TTChung/NLap','date'],['Ten','Họ và tên người nộp thuế','CTu/DLCTu/NDCTu/NNT/Ten','text'],
     ['MST','Mã số thuế (hoặc CMND/CCCD)','CTu/DLCTu/NDCTu/NNT/MST|CTu/DLCTu/NDCTu/NNT/TTKhac/TTin[TTruong=CusTaxCode]/DLieu|CTu/DLCTu/NDCTu/NNT/CCCDan','text'],
@@ -2493,22 +2495,22 @@ const RP_INV_COMMON=[['#stt','STT','int','1'],['InvoiceName','Tên loại hóa �
   ['CreateDate','Ngày tạo','date','2026-11-26'],['PublishDate','Ngày phát hành','date','2026-11-26'],['CreateBy','Người tạo HĐ','text','admin'],['PublishBy','Người phát hành HĐ','text','admin'],
   ['Fkey','Fkey hóa đơn','text','HD000017'],['MTC','Mã cơ quan thuế','text','88BC76565430'],['Note','Ghi chú','text',''],['ProcessInvNote','Ghi chú xử lý HĐ','text',''],
   ['EmailDeliver','Email khách hàng','text','khach@xyz.vn'],['SMSDeliver','Số điện thoại gửi SMS','text',''],['Kind_of_Payment','Hình thức thanh toán','text','CK'],
-  ['CurrencyUnit','Loại tiền tệ','text','VND'],['ExchangeRate','Tỷ giá','number','1'],['Discount_Rate','Tỉ lệ chiết khấu','number','0'],['Discount_Amount','Số tiền chiết khấu','number','0'],
-  ['Total','Tổng tiền trước thuế (cả hóa đơn)','number','2000000'],['VAT_Rate','Thuế suất (cả hóa đơn)','vatrate','10%'],['VAT_Amount','Tổng tiền thuế (cả hóa đơn)','number','180000'],
-  ['Amount','Tổng tiền thanh toán (cả hóa đơn)','number','2180000'],['Amount_words','Số tiền bằng chữ','text','Hai triệu một trăm tám mươi nghìn đồng'],
+  ['CurrencyUnit','Loại tiền tệ','text','VND'],['ExchangeRate','Tỷ giá','number','1'],['Discount_Rate','Tỉ lệ chiết khấu','number','0'],['Discount_Amount','Số tiền chiết khấu','money','0'],
+  ['Total','Tổng tiền trước thuế (cả hóa đơn)','money','2000000'],['VAT_Rate','Thuế suất (cả hóa đơn)','vatrate','10%'],['VAT_Amount','Tổng tiền thuế (cả hóa đơn)','money','180000'],
+  ['Amount','Tổng tiền thanh toán (cả hóa đơn)','money','2180000'],['Amount_words','Số tiền bằng chữ','text','Hai triệu một trăm tám mươi nghìn đồng'],
   ['SBKE','Số bảng kê','text',''],['NBKE','Ngày bảng kê','date',''],['PatternAdjust','Mẫu số hóa đơn có liên quan','text',''],['SerialAdjust','Ký hiệu hóa đơn có liên quan','text',''],
   ['NoAdjust','Số hóa đơn có liên quan','int',''],['ArisingDateAdjust','Ngày lập hóa đơn có liên quan','date','']];
 const RP_PXK_INV=[['LDDNBo','Lệnh điều động','text','LDD0011'],['PTVCHUYEN','Phương tiện vận chuyển','text','61C-13852'],['HVTNXHANG','Người xuất hàng','text','Nguyễn Văn X'],['TNVCHUYEN','Người vận chuyển','text','Trần Văn V']];
-const RP_TAX=[['#rateGross','Tiền trước thuế (mỗi dòng 1 thuế suất)','number','1000000'],['#rate','Thuế suất (mỗi dòng 1 thuế suất)','text','10%'],
-  ['#rateVat','Tiền thuế (mỗi dòng 1 thuế suất)','number','100000'],['#rateTotal','Tổng tiền (mỗi dòng 1 thuế suất)','number','1100000'],
-  ['GrossValue0','Tiền trước thuế 0%','number','0'],['VatAmount0','Tiền thuế 0%','number','0'],['GrossValue5','Tiền trước thuế 5%','number','0'],['VatAmount5','Tiền thuế 5%','number','0'],
-  ['GrossValue8','Tiền trước thuế 8%','number','1000000'],['VatAmount8','Tiền thuế 8%','number','80000'],['GrossValue10','Tiền trước thuế 10%','number','1000000'],['VatAmount10','Tiền thuế 10%','number','100000'],
-  ['GrossValueNonTax','Tiền trước thuế không chịu thuế (KCT)','number','0'],['GROSSVALUEOTHER','Tiền trước thuế suất khác','number','0'],['VATAMOUNTOTHER','Tiền thuế suất khác','number','0'],
+const RP_TAX=[['#rateGross','Tiền trước thuế (mỗi dòng 1 thuế suất)','money','1000000'],['#rate','Thuế suất (mỗi dòng 1 thuế suất)','text','10%'],
+  ['#rateVat','Tiền thuế (mỗi dòng 1 thuế suất)','money','100000'],['#rateTotal','Tổng tiền (mỗi dòng 1 thuế suất)','money','1100000'],
+  ['GrossValue0','Tiền trước thuế 0%','money','0'],['VatAmount0','Tiền thuế 0%','money','0'],['GrossValue5','Tiền trước thuế 5%','money','0'],['VatAmount5','Tiền thuế 5%','money','0'],
+  ['GrossValue8','Tiền trước thuế 8%','money','1000000'],['VatAmount8','Tiền thuế 8%','money','80000'],['GrossValue10','Tiền trước thuế 10%','money','1000000'],['VatAmount10','Tiền thuế 10%','money','100000'],
+  ['GrossValueNonTax','Tiền trước thuế không chịu thuế (KCT)','money','0'],['GROSSVALUEOTHER','Tiền trước thuế suất khác','money','0'],['VATAMOUNTOTHER','Tiền thuế suất khác','money','0'],
   ['ConvertedAmount','Số tiền chuyển đổi ngoại tệ','number','0']];
 const RP_PROD=[['#line','Dòng','int','1'],['Code','Mã sản phẩm','text','SP001'],['ProdName','Tên sản phẩm','text','Bút bi Thiên Long'],['ProdUnit','Đơn vị tính','text','Cây'],
-  ['ProdQuantity','Số lượng','number','10'],['ProdPrice','Đơn giá','number','5000'],['Discount','Tỷ lệ CK','number','0'],['DiscountAmount','Tiền CK','number','0'],
-  ['Total','Thành tiền','number','50000'],['VATRate','Thuế suất','vatrate','10%'],['VATAmount','Tiền thuế','number','5000'],['DiscountNonTax','Giảm trừ không chịu thuế','number',''],
-  ['Amount','Thành tiền sau thuế','number','55000'],['ProdType','Loại hàng hóa','int','1'],['IsSum','Tính chất','int','0'],['Remark','Đánh dấu','text',''],
+  ['ProdQuantity','Số lượng','number','10'],['ProdPrice','Đơn giá','money','5000'],['Discount','Tỷ lệ CK','number','0'],['DiscountAmount','Tiền CK','money','0'],
+  ['Total','Thành tiền','money','50000'],['VATRate','Thuế suất','vatrate','10%'],['VATAmount','Tiền thuế','money','5000'],['DiscountNonTax','Giảm trừ không chịu thuế','money',''],
+  ['Amount','Thành tiền sau thuế','money','55000'],['ProdType','Loại hàng hóa','int','1'],['IsSum','Tính chất','int','0'],['Remark','Đánh dấu','text',''],
   ['Extra','Extra (sản phẩm)','text',''],['Extra1','Extra1 (sản phẩm)','text',''],['Extra2','Extra2 (sản phẩm)','text',''],['ProdNo','ProdNo','text',''],
   ['SKhung','Số khung','text',''],['SMay','Số máy','text',''],['BKSPTVChuyen','Biển kiểm soát phương tiện vận chuyển','text',''],['TNGHang','Tên người gửi hàng','text',''],
   ['DCNGHang','Địa chỉ người gửi hàng','text',''],['MSTNGHang','MST người gửi hàng','text',''],['MDDNGHang','Số định danh người gửi hàng','text',''],
@@ -2566,7 +2568,7 @@ const RP_SAMPLE={
 })();
 function rpFmt(v,dt){
   if(v===''||v==null) return '';
-  if(dt==='number'||dt==='int'){ const n=Number(v); return isNaN(n)?String(v):n.toLocaleString('vi-VN'); }
+  if(dt==='number'||dt==='money'||dt==='int'){ const n=Number(v); return isNaN(n)?String(v):n.toLocaleString('vi-VN'); }
   if(dt==='date'){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v)); return m?m[3]+'/'+m[2]+'/'+m[1]:String(v); }
   return String(v);
 }
@@ -2601,7 +2603,7 @@ function rpPreviewRows(t,cols,st){
   });
   return rows;
 }
-const RP_DTYPE_LABEL={text:'Chữ',int:'Số nguyên',number:'Số',date:'Ngày',type:'Trạng thái HĐ',status:'Trạng thái',vatrate:'Thuế suất'};
+const RP_DTYPE_LABEL={text:'Chữ',int:'Số nguyên',number:'Số',money:'Tiền',date:'Ngày',type:'Trạng thái HĐ',status:'Trạng thái',vatrate:'Thuế suất'};
 
 // state theo kết nối: name, types[t] = null (dùng mặc định) | [{src:'h'|'p'|'f'|'v', key, title, dataType, raw}], split (GTGT, null = mặc định),
 // keep = phần giữ nguyên khi xuất lại (startRow, header, activeSheet, excluded, các mẫu khác)
@@ -2611,14 +2613,14 @@ function rpItem(t,path){ const lp=String(path||'').toLowerCase(); for(const g of
 function rpDefaultCols(t){ return (RP_DEFAULT[t]||[]).map(d=>({src:'h',key:d[0],title:''})); }
 function initReportState(id,data){
   const r=(data&&data.report)||{}, st={name:'',types:{GTGT:null,PXK:null,CTT:null},split:null,keep:{}};
-  ['startRow','header','activeSheet','repeatRows','excluded'].forEach(k=>{ if(r[k]!==undefined) st.keep[k]=r[k]; });
+  ['startRow','header','activeSheet','repeatRows','convertToVnd','excluded'].forEach(k=>{ if(r[k]!==undefined) st.keep[k]=r[k]; });
   const tpls=Array.isArray(r.templates)?r.templates.filter(x=>x&&typeof x==='object'):[];
   let idx=-1;
   if(tpls.length){ if(typeof r.template==='string' && r.template!=='') idx=tpls.findIndex(x=>String(x.name||'').toLowerCase()===r.template.toLowerCase()); if(idx<0) idx=0; }
   if(idx>=0){
     const tp=tpls[idx];
     st.name=String(tp.name||'');
-    ['startRow','header','activeSheet','repeatRows'].forEach(k=>{ if(st.keep[k]===undefined && tp[k]!==undefined) st.keep[k]=tp[k]; });
+    ['startRow','header','activeSheet','repeatRows','convertToVnd'].forEach(k=>{ if(st.keep[k]===undefined && tp[k]!==undefined) st.keep[k]=tp[k]; });
     for(const tt of (tp.types||[])){
       const t=String((tt&&tt.type)||'').toUpperCase(); if(!st.types.hasOwnProperty(t) || !Array.isArray(tt.columns) || !tt.columns.length) continue;
       st.types[t]=tt.columns.filter(c=>c&&typeof c==='object').map(c=>{
@@ -2663,6 +2665,7 @@ function collectReport(id){
   const out={};
   for(const k of ['startRow','header','activeSheet']) if(st.keep[k]!==undefined) out[k]=st.keep[k];
   if(st.keep.repeatRows===false) out.repeatRows=false;
+  if(st.keep.convertToVnd===true) out.convertToVnd=true;
   const types=[];
   for(const t of ['GTGT','PXK','CTT']){
     const cols=st.types[t]; if(!cols || !cols.length || rpIsDefault(t,cols)) continue;
@@ -2964,6 +2967,7 @@ function rpWire(el){
   });
   window.addEventListener('resize',()=>{ if(rpv.open) rpRender(); });
 }
+function rpConvertInput(id,on){ if(!reportState[id]) initReportState(id,{}); if(on) reportState[id].keep.convertToVnd=true; else delete reportState[id].keep.convertToVnd; formToJson(); }
 function rpRepeatInput(id,on){ if(!reportState[id]) initReportState(id,{}); if(on) delete reportState[id].keep.repeatRows; else reportState[id].keep.repeatRows=false; formToJson(); }
 function rpNameInput(id,v){ if(!reportState[id]) initReportState(id,{}); reportState[id].name=v; formToJson(); }
 
