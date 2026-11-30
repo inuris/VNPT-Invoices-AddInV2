@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [2.21] - 2026-11-30
+
+### Added
+- Cấu hình báo cáo: tùy chọn quy đổi ngoại tệ ra VND
+
+### Fixed
+- Lỗi gửi hóa đơn có cột GTKCThue
+- Lỗi định dạng ngày ở cột Extra kiểu datetime (hóa đơn)
+
 ## [2.20] - 2026-11-30
 
 ### Added

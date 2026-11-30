@@ -1,6 +1,6 @@
 {
-  "latestVersion": "2.20",
+  "latestVersion": "2.21",
   "downloadUrl": "https://inuris.github.io/VNPT-Invoices-AddInV2/",
-  "notes": "Cấu hình báo cáo: tùy chọn lặp dòng với hóa đơn có nhiều thuế suất/sản phẩm.",
+  "notes": "Cấu hình báo cáo: tùy chọn quy đổi ngoại tệ ra VND. Lỗi gửi hóa đơn có cột GTKCThue.",
   "mandatory": false
 }
