@@ -1,6 +1,6 @@
 {
-  "latestVersion": "2.19",
+  "latestVersion": "2.20",
   "downloadUrl": "https://inuris.github.io/VNPT-Invoices-AddInV2/",
-  "notes": "Khóa Báo cáo tổng hợp khi hết hạn dùng thử.",
+  "notes": "Cấu hình báo cáo: tùy chọn lặp dòng với hóa đơn có nhiều thuế suất/sản phẩm.",
   "mandatory": false
 }

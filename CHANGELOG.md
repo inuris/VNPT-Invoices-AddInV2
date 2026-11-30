@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.20] - 2026-11-30
+
+### Added
+- Cấu hình báo cáo: tùy chọn lặp dòng với hóa đơn có nhiều thuế suất/sản phẩm
+
 ## [2.19] - 2026-11-30
 
 ### Changed
