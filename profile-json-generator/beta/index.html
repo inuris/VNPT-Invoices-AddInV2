@@ -404,6 +404,7 @@
         </button>
       </div>
       <textarea id="json" spellcheck="false" placeholder='[]'></textarea>
+      <div id="hidNote" class="field-note" hidden></div>
       <div id="msg" class="msg"></div>
       <details>
         <summary>Ghi chú các trường</summary>
@@ -1345,8 +1346,22 @@ function showValidity(data){
 // JSON textarea đã đồng bộ 2 chiều với form, nên chỉ cần lưu đúng 1 chuỗi này.
 const STORAGE_KEY='vnpt-jsongen-connections-beta';
 const MAIN_STORAGE_KEY='vnpt-jsongen-connections'; // chỉ đọc, beta không bao giờ ghi vào key này
+// Lưu danh sách ĐẦY ĐỦ (gồm kết nối ẩn, hidden:true); ô JSON chỉ hiện kết nối đang hiện.
 function persist(){
-  try{ localStorage.setItem(STORAGE_KEY, document.getElementById('json').value); }catch(e){}
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(collect())); }catch(e){}
+}
+// Dựng lại toàn bộ form từ 1 mảng kết nối (có thể gồm hidden:true).
+function rebuildForm(arr){
+  const was=syncing; syncing=true;
+  document.getElementById('conns').innerHTML=''; seq=0;
+  arr.forEach(d=>addConn(d));
+  syncing=was;
+}
+function updateHidNote(){
+  const n=document.querySelectorAll('#conns > .conn[data-hidden="1"]').length;
+  const el=document.getElementById('hidNote'); if(!el) return;
+  el.hidden=n===0;
+  el.textContent=n>0?'Đang ẩn '+n+' kết nối (không hiện trong JSON).':'';
 }
 function loadFromStorage(){
   try{
@@ -1361,8 +1376,10 @@ function reloadFromMain(){
   const msg=document.getElementById('msg');
   if(!raw || !raw.trim() || raw.trim()==='[]'){ msg.className='msg err'; msg.innerHTML=ICON_WARN+'Bản chính chưa có dữ liệu.'; return; }
   if(!confirm('Thay dữ liệu đang có ở bản beta bằng dữ liệu của bản chính?')) return;
-  document.getElementById('json').value=raw;
-  jsonToForm();
+  let arr=null; try{ arr=JSON.parse(raw); }catch(e){}
+  if(arr && !Array.isArray(arr)) arr=[arr];
+  if(!arr){ msg.className='msg err'; msg.innerHTML=ICON_WARN+'Dữ liệu bản chính không hợp lệ.'; return; }
+  rebuildForm(arr);
   formToJson(); // chuẩn hóa lại và lưu vào key beta
   flash(ICON_CHECK+'Đã lấy lại dữ liệu từ bản chính.');
 }
@@ -1370,11 +1387,12 @@ function reloadFromMain(){
 // form -> json (đồng bộ JSON preview + localStorage ngay khi gõ; KHÔNG hiện cảnh báo ở đây - chỉ hiện khi bấm Sao chép/Tải)
 function formToJson(){
   if(syncing) return;
-  const data=collect();
+  const data=collectVisible();
   syncing=true;
   document.getElementById('json').value=JSON.stringify(data,null,2);
   syncing=false;
   persist();
+  updateHidNote();
 }
 
 // json -> form
@@ -1388,10 +1406,21 @@ function jsonToForm(){
   }catch(e){
     return; // JSON chưa hợp lệ khi đang gõ - giữ nguyên form, không hiện cảnh báo
   }
-  syncing=true;
-  document.getElementById('conns').innerHTML=''; seq=0;
-  arr.forEach(addConn);
-  syncing=false;
+  arr=arr.filter(x=>x && typeof x==='object' && !Array.isArray(x));
+  let merged;
+  if(arr.some(x=>x.hidden===true)) merged=arr; // có hidden:true: coi là toàn bộ danh sách
+  else{
+    // gộp: kết nối ẩn giữ nguyên vị trí, mỗi chỗ đang hiện nhận 1 mục dán lần lượt, dư thì nối cuối
+    merged=[]; let k=0;
+    for(const c of collect()){
+      if(c.hidden) merged.push(c);
+      else if(k<arr.length) merged.push(arr[k++]);
+    }
+    while(k<arr.length) merged.push(arr[k++]);
+  }
+  rebuildForm(merged);
+  persist();
+  updateHidNote();
 }
 
 // Xóa tất cả kết nối (form + JSON + localStorage)
@@ -1400,12 +1429,15 @@ function clearAll(){
   document.getElementById('conns').innerHTML=''; seq=0;
   try{ localStorage.setItem(STORAGE_KEY,'[]'); }catch(e){} // '[]' (không xóa key) để lần mở sau không nạp lại dữ liệu bản chính
   document.getElementById('json').value='[]';
+  updateHidNote();
   const msg=document.getElementById('msg'); msg.className='msg'; msg.textContent='Đã xóa tất cả kết nối.';
 }
 
+// rời ô JSON: chuẩn hóa lại (chỉ hiện kết nối đang hiện)
+document.addEventListener('change', e=>{ if(e.target.id==='json') formToJson(); });
 // đồng bộ tức thời
 document.addEventListener('input', e=>{
-  if(e.target.id==='json'){ jsonToForm(); persist(); return; }
+  if(e.target.id==='json'){ jsonToForm(); return; }
   if(e.target.closest('.conn')){
     if(e.target.classList.contains('f-name')) renumber();
     if(e.target.closest('.exts')){
@@ -1708,8 +1740,8 @@ function sheetExit(){
 function sheetDiscard(){
   const snap=ov.snap;
   shCloseUi();
-  document.getElementById('json').value=snap;
-  jsonToForm(); formToJson();
+  let arr=[]; try{ arr=JSON.parse(snap); }catch(e){}
+  rebuildForm(Array.isArray(arr)?arr:[]); formToJson();
 }
 // Dữ liệu dán từ Excel để xem trước (chỉ trong phiên, không lưu vào JSON): SH_PASTE[id|loại] = [{tên cột: giá trị}].
 const SH_PASTE={};
@@ -2974,8 +3006,10 @@ function rpNameInput(id,v){ if(!reportState[id]) initReportState(id,{}); reportS
 // khởi tạo: khôi phục từ localStorage nếu có, không thì 1 kết nối mẫu
 const savedJson = loadFromStorage();
 if (savedJson && savedJson.trim() && savedJson.trim() !== '[]') {
-  document.getElementById('json').value = savedJson;
-  jsonToForm();
+  let arr=null; try{ arr=JSON.parse(savedJson); }catch(e){}
+  if(arr && !Array.isArray(arr)) arr=[arr];
+  if(arr && arr.length){ rebuildForm(arr); formToJson(); }
+  else { addConn(); formToJson(); }
 } else {
   addConn();
   formToJson();
