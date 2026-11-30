@@ -1,6 +1,6 @@
 {
-  "latestVersion": "2.21",
+  "latestVersion": "2.23",
   "downloadUrl": "https://inuris.github.io/VNPT-Invoices-AddInV2/",
-  "notes": "Cấu hình báo cáo: tùy chọn quy đổi ngoại tệ ra VND. Lỗi gửi hóa đơn có cột GTKCThue.",
+  "notes": "Rút gọn cột mẫu hóa đơn bán hàng.",
   "mandatory": false
 }

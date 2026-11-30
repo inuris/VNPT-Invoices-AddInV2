@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [2.23] - 2026-11-30
+
+### Changed
+- Rút gọn cột mẫu hóa đơn bán hàng
+
+## [2.22] - 2026-11-30
+
+### Added
+- Hỗ trợ hóa đơn bán hàng
+- Báo cáo tổng hợp: hiển thị tiến độ tải, hỗ trợ tạm dừng và hủy
+
+### Changed
+- Tối ưu bộ nhớ khi xuất báo cáo số lượng lớn
+
 ## [2.21] - 2026-11-30
 
 ### Added
