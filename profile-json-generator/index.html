@@ -2030,9 +2030,9 @@ function shMoveCol(id,i,to){
 }
 function shUsedSlots(id,t){ const used=new Set(); document.getElementById(id).querySelectorAll('.exts .row.ext').forEach(r=>{ if((val(r,'.e-type')||'GTGT')===t) used.add(val(r,'.e-slot')); }); return used; }
 function shFreeSlots(id,t){ const u=shUsedSlots(id,t); return SLOTS.filter(s=>!u.has(s)); }
-function shInsertExt(id,h,side){
+function shInsertExt(id,h,side,pick){
   const t=shType(id), free=shFreeSlots(id,t); if(!free.length||t==='CTT') return;
-  const slot=free[0];
+  const slot=(pick&&free.includes(pick))?pick:free[0];
   addExt(id,{type:t, extraSlot:slot});
   refreshOrderList(id); // vẽ lại: cột mới nằm cuối
   const m=shModel(id), hs=m.cols.map(c=>c.h).filter(x=>x!==slot);
@@ -2220,6 +2220,11 @@ function shShowMenu(id,items,x,y){
   el.style.top=Math.max(8,top)+'px';
   const first=el.querySelector('button[data-ix]'); if(first) first.focus({preventScroll:true});
 }
+function shInsertItems(id,h,side){
+  const t=shType(id), items=[{title:'Chọn thẻ'}];
+  shFreeSlots(id,t).forEach(s=>items.push({label:s, act:()=>shInsertExt(id,h,side,s)}));
+  return items;
+}
 function shMenuItems(id,h,sub){
   const m=shModel(id), c=m.cols.find(x=>x.h===h); if(!c) return [];
   const n=m.cols.length, items=[], free=shFreeSlots(id,m.type);
@@ -2236,8 +2241,8 @@ function shMenuItems(id,h,sub){
   if(c.i<n-1) items.push({label:'Đưa về cuối', act:()=>shMoveCol(id,c.i,n-1)});
   if(m.type!=='CTT' && free.length){
     items.push({sep:true});
-    items.push({label:'Chèn cột mở rộng bên trái', act:()=>shInsertExt(id,h,'left')});
-    items.push({label:'Chèn cột mở rộng bên phải', act:()=>shInsertExt(id,h,'right')});
+    items.push({label:'Chèn cột mở rộng bên trái', keep:true, act:()=>shShowMenu(id,shInsertItems(id,h,'left'),shMenuCtx.x,shMenuCtx.y)});
+    items.push({label:'Chèn cột mở rộng bên phải', keep:true, act:()=>shShowMenu(id,shInsertItems(id,h,'right'),shMenuCtx.x,shMenuCtx.y)});
   }
   if(c.ext){
     items.push({sep:true});
@@ -2366,7 +2371,7 @@ function shWireOverlay(root){
   q('.sh-typesel').addEventListener('change',e=>shSwitchType(ov.id,e.target.value));
   q('.sh-hrow').addEventListener('input',e=>{ const h=conn().querySelector('.m-hrow'); h.value=e.target.value; h.dispatchEvent(new Event('input',{bubbles:true})); });
   q('.sh-dec').addEventListener('change',e=>{ const d=conn().querySelector('.m-dec'); d.value=e.target.value; formToJson(); renderSheet(ov.id); });
-  q('.sh-addext').addEventListener('click',()=>{ const id=ov.id; shFlush(id); const m=shModel(id), h=shSt(id).sel||(m.cols.length?m.cols[m.cols.length-1].h:null); if(h) shInsertExt(id,h,'right'); });
+  q('.sh-addext').addEventListener('click',()=>{ const id=ov.id; shFlush(id); const m=shModel(id), h=shSt(id).sel||(m.cols.length?m.cols[m.cols.length-1].h:null); const r=q('.sh-addext').getBoundingClientRect(); shShowMenu(id,shInsertItems(id,h,'right'),r.left,r.bottom+2); });
   q('.sh-reset').addEventListener('click',e=>{
     const id=ov.id; shFlush(id); const r=e.currentTarget.getBoundingClientRect();
     shShowMenu(id,[
