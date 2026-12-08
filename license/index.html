@@ -379,8 +379,18 @@ function renderList(){
   const pageRows = filtered.slice(start, start + PAGE_SIZE);
 
   let html = '<table class="lic-table"><thead><tr>' +
-    '<th>Ngày yêu cầu</th><th>MST</th><th>License</th><th>Thời hạn</th><th>Ghi chú</th>' +
+    '<th>Ngày yêu cầu</th><th>MST</th><th>License</th><th>Thời hạn</th><th>Báo cáo</th><th>Ghi chú</th>' +
     '</tr></thead><tbody>';
+
+  // Đọc features từ chính license đã ký (phần trước dấu "."), không phụ thuộc cột trên sheet.
+  function licFeatures_(lic) {
+    try {
+      const p = String(lic).split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(p + '==='.slice((p.length + 3) % 4)), c => c.charCodeAt(0));
+      const f = JSON.parse(new TextDecoder().decode(bytes)).features;
+      return Array.isArray(f) ? f : [];
+    } catch (e) { return []; }
+  }
 
   pageRows.forEach((r, i) => {
     const lic = String(r.license || '');
@@ -392,6 +402,7 @@ function renderList(){
       '<svg data-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
       '</button></td>' +
       '<td>' + esc_(r.exp || 'Vĩnh viễn') + '</td>' +
+      '<td>' + (licFeatures_(lic).indexOf('report') >= 0 ? 'Có' : '') + '</td>' +
       '<td>' + esc_(r.note) + '</td>' +
       '</tr>';
   });

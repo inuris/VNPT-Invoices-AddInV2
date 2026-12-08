@@ -17,7 +17,7 @@ Google Apps Script Web App (doGet/doPost)
 Cloudflare Worker (holds ECDSA P-256 private key as secret)
   signs license: base64url(JSON payload) + '.' + base64url(signature)
   payload = {msts:[mst], exp?, features?}  (exp omitted = permanent; features optional e.g. ["report"])
-AM page sends `Report=1` -> Apps Script `requestLicense_(mst, exp, features)` -> Worker body `{mst, exp, features:["report"]}`.
+AM page sends `Report=1` (sheet column `Report` at J, if present, is auto-filled by `recordData_` header match; list column "Báo cáo" is decoded from the license payload itself) -> Apps Script `requestLicense_(mst, exp, features)` -> Worker body `{mst, exp, features:["report"]}`.
 Worker whitelists `features` to `["report"]` (deployed 2026-12-08). Worker code backup: `worker-backup.js` (secrets stay in Worker env); every Worker change must be mirrored there and pushed.
 ```
 
