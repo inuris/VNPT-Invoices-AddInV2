@@ -1,6 +1,6 @@
 {
-  "latestVersion": "2.23",
+  "latestVersion": "2.24",
   "downloadUrl": "https://inuris.github.io/VNPT-Invoices-AddInV2/",
-  "notes": "Rút gọn cột mẫu hóa đơn bán hàng.",
+  "notes": "Báo cáo tổng hợp: ghi dữ liệu theo từng đoạn, hiển thị trạng thái từng đoạn, tải lại đoạn lỗi; chỉ hiển thị khi license có kích hoạt tính năng.",
   "mandatory": false
 }

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.24] - 2026-12-08
+
+### Changed
+- Báo cáo tổng hợp: ghi dữ liệu theo từng đoạn, hiển thị trạng thái từng đoạn, tải lại đoạn lỗi
+- Báo cáo tổng hợp: chỉ hiển thị khi license có kích hoạt tính năng
+
 ## [2.23] - 2026-11-30
 
 ### Changed
