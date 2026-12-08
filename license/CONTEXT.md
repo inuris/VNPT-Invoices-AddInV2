@@ -16,7 +16,9 @@ Google Apps Script Web App (doGet/doPost)
         ▼
 Cloudflare Worker (holds ECDSA P-256 private key as secret)
   signs license: base64url(JSON payload) + '.' + base64url(signature)
-  payload = {msts:[mst], exp?}  (exp omitted = permanent)
+  payload = {msts:[mst], exp?, features?}  (exp omitted = permanent; features optional e.g. ["report"])
+AM page sends `Report=1` -> Apps Script `requestLicense_(mst, exp, features)` -> Worker body `{mst, exp, features:["report"]}`.
+The Worker MUST be updated to honor `features` (see `worker-features-snippet.md`); until then it ignores it and issues a license without report.
 ```
 
 Apps Script has no native ECDSA support, so signing is delegated to the
@@ -63,7 +65,7 @@ writing the result after the fact (`setStatus_`/`writeResult_`).
 3. Require `TaxCode` non-empty -> else Status="Thiếu MST".
 4. `computeExpiry_(ValidRange)` - months string -> `yyyy-MM-dd` expiry date,
    or `''` for permanent.
-5. `requestLicense_(mst, exp)` - POSTs to Cloudflare Worker with
+5. `requestLicense_(mst, exp, features)` - POSTs to Cloudflare Worker with
    `X-Api-Key` header; Worker returns `{ok, license}` or `{ok:false, error}`.
    - Fail -> Status="Worker lỗi: ...".
 6. `writeResult_` - Status="OK", LicenseKey, ExpireDate (or "Vĩnh viễn").

@@ -121,6 +121,9 @@
             </select>
           </div>
           <div class="field">
+            <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="f-report"> Báo cáo tổng hợp</label>
+          </div>
+          <div class="field">
             <label>Ghi chú <span class="opt">(không bắt buộc)</span></label>
             <input type="text" id="f-note" placeholder="Ghi chú thêm, nhập tùy ý">
           </div>
@@ -283,6 +286,7 @@ form.addEventListener('submit', async e => {
     ValidRange: document.getElementById('f-validrange').value,
     Note: document.getElementById('f-note').value.trim()
   });
+  if (document.getElementById('f-report').checked) body.set('Report', '1');
 
   try {
     // no-cors: không đọc được response, nhưng request vẫn tới doPost bình thường.
@@ -291,6 +295,7 @@ form.addEventListener('submit', async e => {
     err.textContent = 'Đã nhận yêu cầu, bấm Tải lại sau vài phút để nhận license.';
     document.getElementById('f-mst').value = '';
     document.getElementById('f-note').value = '';
+    document.getElementById('f-report').checked = false;
     createPop.close();
   } catch (ex) {
     err.className = 'msg err';

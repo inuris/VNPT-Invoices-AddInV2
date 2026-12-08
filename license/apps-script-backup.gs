@@ -103,7 +103,8 @@ function doPost(e) {
     }
 
     var exp = computeExpiry_(monthsRaw);
-    var result = requestLicense_(mst, exp);
+    var features = String(e.parameter.Report || '') === '1' ? ['report'] : [];
+    var result = requestLicense_(mst, exp, features);
     if (!result.ok) {
       setStatus_(sheet, row, 'Worker lỗi: ' + result.error);
       return jsonResponse_({ status: false, error: result.error });
@@ -191,15 +192,17 @@ function computeExpiry_(monthsRaw) {
 }
 
 // ====== Gọi Cloudflare Worker để ký license ======
-function requestLicense_(mst, exp) {
+function requestLicense_(mst, exp, features) {
   var config = getConfig_();
   var resp;
+  var body = { mst: mst, exp: exp };
+  if (features && features.length) body.features = features; // bỏ khi không chọn
   try {
     resp = UrlFetchApp.fetch(config.workerUrl, {
       method: 'post',
       contentType: 'application/json',
       headers: { 'X-Api-Key': config.apiSecret },
-      payload: JSON.stringify({ mst: mst, exp: exp }),
+      payload: JSON.stringify(body),
       muteHttpExceptions: true
     });
   } catch (err) {

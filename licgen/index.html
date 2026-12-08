@@ -71,6 +71,12 @@
           <label for="expToggle">Set expiration date</label>
         </div>
       </div>
+      <div class="checkbox-row">
+        <div style="display:flex;align-items:center;gap:9px">
+          <input type="checkbox" id="featReport">
+          <label for="featReport">Báo cáo tổng hợp</label>
+        </div>
+      </div>
       <div id="durationBox" class="exp-box">
         <select id="duration">
           <option value="1">1 month</option>
@@ -226,6 +232,7 @@ async function genLicense(){
     if (expOn && !exp) throw new Error('Pick an expiration date, or uncheck "Set expiration date" for a permanent license.');
     const payload = {msts:msts};
     if (exp) payload.exp = exp; // omitted => permanent
+    if (document.getElementById('featReport').checked) payload.features = ['report']; // omitted => no paid features
     const data = new TextEncoder().encode(JSON.stringify(payload));
     const sig  = await subtle.sign({name:'ECDSA',hash:'SHA-256'}, key, data);
     document.getElementById('lic').textContent = b64u(data)+'.'+b64u(sig);
