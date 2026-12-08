@@ -35,6 +35,9 @@
 
   .list-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
   .filter-short{width:140px;flex:none}
+  #err{margin:0}
+  #err:not(:empty){margin:0 0 12px}
+  #err:empty{min-height:0}
   #fetchBtn.loading svg{animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){ #fetchBtn.loading svg{animation:none} }
@@ -120,8 +123,9 @@
               <option value="24">24 tháng</option>
             </select>
           </div>
-          <div class="field">
-            <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="f-report"> Báo cáo tổng hợp</label>
+          <div class="checkbox-row field" style="margin-top:0">
+            <input type="checkbox" id="f-report">
+            <label for="f-report">Báo cáo tổng hợp</label>
           </div>
           <div class="field">
             <label>Ghi chú <span class="opt">(không bắt buộc)</span></label>
