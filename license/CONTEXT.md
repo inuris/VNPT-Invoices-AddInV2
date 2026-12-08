@@ -18,7 +18,7 @@ Cloudflare Worker (holds ECDSA P-256 private key as secret)
   signs license: base64url(JSON payload) + '.' + base64url(signature)
   payload = {msts:[mst], exp?, features?}  (exp omitted = permanent; features optional e.g. ["report"])
 AM page sends `Report=1` -> Apps Script `requestLicense_(mst, exp, features)` -> Worker body `{mst, exp, features:["report"]}`.
-The Worker MUST be updated to honor `features` (see `worker-features-snippet.md`); until then it ignores it and issues a license without report.
+Worker whitelists `features` to `["report"]` (deployed 2026-12-08). Worker code backup: `worker-backup.js` (secrets stay in Worker env); every Worker change must be mirrored there and pushed.
 ```
 
 Apps Script has no native ECDSA support, so signing is delegated to the
