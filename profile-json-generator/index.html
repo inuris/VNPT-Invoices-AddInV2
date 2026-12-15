@@ -425,13 +425,17 @@ const DTYPES = ["string","numeric","datetime"];
 
 // Checkbox độc lập, mỗi cái bật ra 1 hoặc nhiều field cùng lúc.
 // type: loại chứng từ (mặc định GTGT); headers: cột chuẩn thêm vào "Thứ tự & tên cột" để đổi tên/công thức.
+const HOTEL_KEYS = ['NgayDen','NgayDi','RoomNo','SoKH','FolioNo','CheckNo','SCTAmount','SCTRate'];
 const VNPT_CHECKBOXES = [
   {id:'leasing', keys:['VATRate_Leasing'], label:'Hóa đơn cho thuê tài chính'},
   {id:'discount', keys:['SBKe','NBKe'], label:'Hóa đơn chiết khấu thương mại'},
   {id:'hdbh-reduction', type:'HDBH', keys:['GiamThueGTGT','TLTThue','STGThue'], headers:['GiamThueGTGT','TLTThue','STGThue'], label:'HDBH giảm thuế theo Nghị quyết: thêm cột GiamThueGTGT, TLTThue, STGThue'},
-  {id:'pxk-currency', type:'PXK', keys:['LoaiTienTe','TyGia','HinhThucThanhToan'], headers:['LoaiTienTe','TyGia','HinhThucThanhToan'], label:'PXK bằng ngoại tệ: thêm cột LoaiTienTe, TyGia, HinhThucThanhToan'}
+  {id:'pxk-currency', type:'PXK', keys:['LoaiTienTe','TyGia','HinhThucThanhToan'], headers:['LoaiTienTe','TyGia','HinhThucThanhToan'], label:'PXK bằng ngoại tệ: thêm cột LoaiTienTe, TyGia, HinhThucThanhToan'},
+  {id:'hotel', types:['GTGT','HDBH'], keys:HOTEL_KEYS, headers:HOTEL_KEYS, label:'Hóa đơn khách sạn: thêm cột NgayDen, NgayDi, RoomNo, SoKH, FolioNo, CheckNo, SCTAmount, SCTRate'}
 ];
-const cbType = f => f.type || 'GTGT';
+const cbType = f => f.type || (f.types && f.types[0]) || 'GTGT';
+const cbTypes = f => f.types || [cbType(f)]; // checkbox áp dụng cho nhiều loại: xuất mỗi key cho từng loại
+const cbChecked = (data, f) => cbTypes(f).some(t=>anyFieldChecked(data,f.keys,t));
 
 // Hàng hóa đặc trưng: chọn 1 trong 3 loại (radio) - mỗi loại gắn cột HoaDonDacThu (Sample khác nhau)
 // cấp hóa đơn + các cột cấp dòng tương ứng (cùng cấp SP_Extra, bắt buộc khi TinhChat = 5).
@@ -451,11 +455,11 @@ const KNOWN_FIELD_KEYS = new Set([
 function fieldChecked(data, key, type){ return !!(data.customColumns||[]).some(c=>c && c.field===key && (!type || (c.type||'GTGT')===type)); }
 function anyFieldChecked(data, keys, type){ return keys.some(k=>fieldChecked(data,k,type)); }
 function selectedGoodsType(data){ return SPECIAL_GOODS_TYPES.find(t=>fieldChecked(data,t.hddthuKey)); }
-function specialSectionOpen(data){ return VNPT_CHECKBOXES.some(f=>anyFieldChecked(data,f.keys,cbType(f))) || !!selectedGoodsType(data); }
+function specialSectionOpen(data){ return VNPT_CHECKBOXES.some(f=>cbChecked(data,f)) || !!selectedGoodsType(data); }
 // Cột chuẩn do checkbox đang bật thêm vào mẫu của loại t (VD PXK ngoại tệ -> LoaiTienTe, TyGia, HinhThucThanhToan).
 function checkboxHeaders(id, t){
   const conn=document.getElementById(id); if(!conn) return [];
-  return VNPT_CHECKBOXES.filter(f=>cbType(f)===t && f.headers).filter(f=>{ const cb=conn.querySelector('.vf-multi[data-id="'+f.id+'"]'); return cb && cb.checked; })
+  return VNPT_CHECKBOXES.filter(f=>cbTypes(f).includes(t) && f.headers).filter(f=>{ const cb=conn.querySelector('.vf-multi[data-id="'+f.id+'"]'); return cb && cb.checked; })
     .reduce((a,f)=>a.concat(f.headers),[])
     .concat(fkeyRows(id).some(r=>(val(r,'.e-type')||'GTGT')===t)?[FKEY_SLOT]:[]);
 }
@@ -510,7 +514,15 @@ const COLUMN_INFO = {
     TgTThue:{req:false,note:'Tổng tiền thuế. Để TRỐNG -> tự tính = Σ TienThueGTGT_Dong.',sample:null},
     TTCKTMai:{req:false,note:'Tổng chiết khấu thương mại. Để TRỐNG -> tự tính = Σ SoTienChietKhau.',sample:null},
     TgTTTBSo:{req:false,note:'Tổng tiền thanh toán. Để TRỐNG -> tự tính = TgTCThue + TgTThue - TTCKTMai.',sample:null},
-    TgTTTBChu:{req:false,note:'Tổng tiền thanh toán bằng chữ (tùy chọn). Chỉ gửi khi ô có giá trị; để trống -> không gửi (máy chủ tự sinh).',sample:null}
+    TgTTTBChu:{req:false,note:'Tổng tiền thanh toán bằng chữ (tùy chọn). Chỉ gửi khi ô có giá trị; để trống -> không gửi (máy chủ tự sinh).',sample:null},
+    NgayDen:{req:false,note:'Ngày đến (dd/MM/yyyy).',sample:null},
+    NgayDi:{req:false,note:'Ngày đi (dd/MM/yyyy).',sample:null},
+    RoomNo:{req:false,note:'Số phòng.',sample:null},
+    SoKH:{req:false,note:'Số người.',sample:null},
+    FolioNo:{req:false,note:'FolioNo.',sample:null},
+    CheckNo:{req:false,note:'CheckNo.',sample:null},
+    SCTAmount:{req:false,note:'SCTAmount (số tiền).',sample:null},
+    SCTRate:{req:false,note:'SCTRate.',sample:null}
   },
   HDBH:{
     STT:{req:true,note:'Số thứ tự hóa đơn. Để TRỐNG ở các dòng sản phẩm tiếp theo của cùng một hóa đơn.',sample:1},
@@ -544,7 +556,15 @@ const COLUMN_INFO = {
     TgTTTBChu:{req:false,note:'Tổng tiền thanh toán bằng chữ (tùy chọn). Chỉ gửi khi ô có giá trị; để trống -> không gửi (máy chủ tự sinh).',sample:null},
     GiamThueGTGT:{req:false,note:'Hóa đơn có giảm thuế GTGT theo Nghị quyết (1 = có).',sample:1},
     TLTThue:{req:false,note:'Tỷ lệ % tính thuế (dòng hàng).',sample:null},
-    STGThue:{req:false,note:'Số tiền được giảm thuế (dòng hàng).',sample:null}
+    STGThue:{req:false,note:'Số tiền được giảm thuế (dòng hàng).',sample:null},
+    NgayDen:{req:false,note:'Ngày đến (dd/MM/yyyy).',sample:null},
+    NgayDi:{req:false,note:'Ngày đi (dd/MM/yyyy).',sample:null},
+    RoomNo:{req:false,note:'Số phòng.',sample:null},
+    SoKH:{req:false,note:'Số người.',sample:null},
+    FolioNo:{req:false,note:'FolioNo.',sample:null},
+    CheckNo:{req:false,note:'CheckNo.',sample:null},
+    SCTAmount:{req:false,note:'SCTAmount (số tiền).',sample:null},
+    SCTRate:{req:false,note:'SCTRate.',sample:null}
   },
   PXK:{
     STT:{req:true,note:'Số thứ tự phiếu. Để TRỐNG ở các dòng sản phẩm tiếp theo của cùng một phiếu.',sample:1},
@@ -897,7 +917,7 @@ function addConn(data){
       <summary class="st" style="cursor:pointer"><h4>Cột hóa đơn đặc thù</h4><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
       ${VNPT_CHECKBOXES.map(f=>`
       <div class="checkbox-row">
-        <input type="checkbox" class="vf-multi" data-id="${f.id}" id="${id}-${f.id}" onchange="${f.headers?`refreshOrderList('${id}')`:'formToJson()'}" ${anyFieldChecked(data,f.keys,cbType(f))?'checked':''}>
+        <input type="checkbox" class="vf-multi" data-id="${f.id}" id="${id}-${f.id}" onchange="${f.headers?`refreshOrderList('${id}')`:'formToJson()'}" ${cbChecked(data,f)?'checked':''}>
         <label for="${id}-${f.id}">${f.label}</label>
       </div>`).join('')}
       <div class="checkbox-row">
@@ -1310,7 +1330,7 @@ function collect(){
     for(const f of VNPT_CHECKBOXES){
       const cb = c.querySelector('.vf-multi[data-id="'+f.id+'"]');
       if(cb && cb.checked)
-        for(const key of f.keys) conn.customColumns.push({type:cbType(f), field:key});
+        for(const ty of cbTypes(f)) for(const key of f.keys) conn.customColumns.push({type:ty, field:key});
     }
     const specialOn = c.querySelector('.vf-special-toggle');
     if(specialOn && specialOn.checked){
@@ -2568,12 +2588,14 @@ const RP_PROD=[['#line','Dòng','int','1'],['Code','Mã sản phẩm','text','SP
   ['SKhung','Số khung','text',''],['SMay','Số máy','text',''],['BKSPTVChuyen','Biển kiểm soát phương tiện vận chuyển','text',''],['TNGHang','Tên người gửi hàng','text',''],
   ['DCNGHang','Địa chỉ người gửi hàng','text',''],['MSTNGHang','MST người gửi hàng','text',''],['MDDNGHang','Số định danh người gửi hàng','text',''],
   ['TyLeTinhThue','Tỷ lệ tính thuế','number',''],['SoTienGiamThue','Số tiền giảm thuế','number','']].map(([p,l,d,s])=>[p.startsWith('#')?p:'Products/item/'+p,l,d,s]);
+const RP_HOTEL=[['#ngayden','Ngày đến','date','01/12/2026'],['#ngaydi','Ngày đi','date','15/12/2026'],['RoomNo','Số phòng','text','1229'],['SoKH','Số người','number','2'],
+  ['FolioNo','FolioNo','text','307975A'],['CheckNo','CheckNo','text',''],['SCTAmount','SCTAmount','number','0'],['SCTRate','SCTRate','text','5']];
 const RP_CTT_N='CTu/DLCTu/NDCTu/';
 const RP_GROUPS={
-  GTGT:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người mua',items:RP_BUYER},{g:'Thông tin hóa đơn',items:RP_INV_COMMON.concat(RP_EXTRAS)},
+  GTGT:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người mua',items:RP_BUYER},{g:'Thông tin hóa đơn',items:RP_INV_COMMON.concat(RP_EXTRAS)},{g:'Khách sạn',items:RP_HOTEL},
     {g:'Tiền theo thuế suất',items:RP_TAX},{g:'Thông tin sản phẩm',items:RP_PROD}],
   HDBH:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người mua',items:RP_BUYER},
-    {g:'Thông tin hóa đơn',items:RP_INV_COMMON.filter(x=>!/^VAT_/.test(x[0])).map(x=>x[0]==='InvoiceName'?['InvoiceName','Tên loại hóa đơn','text','Hóa đơn bán hàng']:x).concat(RP_EXTRAS)},
+    {g:'Thông tin hóa đơn',items:RP_INV_COMMON.filter(x=>!/^VAT_/.test(x[0])).map(x=>x[0]==='InvoiceName'?['InvoiceName','Tên loại hóa đơn','text','Hóa đơn bán hàng']:x).concat(RP_EXTRAS)},{g:'Khách sạn',items:RP_HOTEL},
     {g:'Thông tin sản phẩm',items:RP_PROD.filter(x=>!/VAT|DiscountNonTax/.test(x[0]))}],
   PXK:[{g:'Thông tin người bán',items:RP_SELLER},{g:'Thông tin người nhận',items:RP_BUYER},
     {g:'Thông tin phiếu',items:RP_INV_COMMON.filter(x=>!/^(VAT_|Discount_)/.test(x[0])).map(x=>x[0]==='InvoiceNo'?['InvoiceNo','Số phiếu','int','3']:x[0]==='InvoiceName'?['InvoiceName','Tên loại chứng từ','text','Phiếu xuất kho kiêm vận chuyển nội bộ']:x).concat(RP_PXK_INV,RP_EXTRAS)},
