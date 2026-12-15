@@ -1,6 +1,6 @@
 {
-  "latestVersion": "2.25",
+  "latestVersion": "2.26",
   "downloadUrl": "https://inuris.github.io/VNPT-Invoices-AddInV2/",
-  "notes": "Hỗ trợ hóa đơn khách sạn. Sửa lỗi Báo cáo tổng hợp và ngày lập chứng từ.",
+  "notes": "Sửa lỗi mất cấu hình báo cáo khi lưu kết nối.",
   "mandatory": false
 }

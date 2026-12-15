@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.26] - 2026-12-15
+
+### Fixed
+- Lỗi mất cấu hình báo cáo khi lưu kết nối
+
 ## [2.25] - 2026-12-15
 
 ### Added
