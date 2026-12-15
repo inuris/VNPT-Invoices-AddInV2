@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [2.25] - 2026-12-15
+
+### Added
+- Hỗ trợ hóa đơn khách sạn
+
+### Fixed
+- Lỗi Báo cáo tổng hợp: tải lại HĐ lỗi bỏ sót chứng từ của đoạn lỗi
+- Lỗi ngày lập chứng từ khi Windows dùng lịch khác dương lịch
+
 ## [2.24] - 2026-12-08
 
 ### Changed
