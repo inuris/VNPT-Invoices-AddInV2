@@ -1,6 +1,6 @@
 {
-  "latestVersion": "2.27",
+  "latestVersion": "2.28",
   "downloadUrl": "https://inuris.github.io/VNPT-Invoices-AddInV2/",
-  "notes": "Bổ sung tải PDF/XML trong Báo cáo tổng hợp; cửa sổ tiến độ cho phép thao tác Excel trong khi tải.",
+  "notes": "Cửa sổ tiến độ báo cáo: trạng thái đoạn tính cả tải PDF/XML.",
   "mandatory": false
 }

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.28] - 2026-12-18
+
+### Changed
+- Cửa sổ tiến độ báo cáo: trạng thái đoạn tính cả tải PDF/XML
+
 ## [2.27] - 2026-12-18
 
 ### Added
