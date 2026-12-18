@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [2.27] - 2026-12-18
+
+### Added
+- Bổ sung tải PDF/XML trong Báo cáo tổng hợp
+
+### Changed
+- Cửa sổ tiến độ báo cáo cho phép thao tác Excel trong khi tải
+- Tải PDF/XML song song, chạy đồng thời với tải báo cáo
+
 ## [2.26] - 2026-12-15
 
 ### Fixed
