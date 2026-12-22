@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.29] - 2026-12-22
+
+### Changed
+- Tối ưu tải PDF/XML: giới hạn luồng, bỏ qua file đã tải, thử lại file lỗi, nghỉ giữa các lô
+
 ## [2.28] - 2026-12-18
 
 ### Changed
